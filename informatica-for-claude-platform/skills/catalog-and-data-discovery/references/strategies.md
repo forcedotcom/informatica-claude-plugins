@@ -16,7 +16,7 @@
    - Multi-word concept phrase (if not split above) → `search_assets(query=<user's phrasing>, mode=NL, size=10, aggregationSpec=[{name:"agg", attributeNames:["core.classType"]}])`
    - Cold-start / topic-less prompt only → trust census (`query="*"`, `filterSpec={certified:true}`, `aggregationSpec=[{name:"agg", attributeNames:["core.classType"]}]`)
    Apply `filterSpec={certified:true}` inline when the user is asking for trusted data. Read the returned assets AND the `core.classType` buckets you requested plus the free `origin` / `resourceType` / `assetLifecycle` buckets before spending another call.
-3. **Escalation on zero.** Diagnose the cause — filter or mode — before retrying:
+3. **Escalation on zero.** Diagnose the cause — filter or mode — before retrying. Do not re-issue an identical search (same terms, same mode, same filters) whose hits you already hold:
    - **Filter-first escalation (when `certified:true` or `classType` filter was applied):** retry the SAME mode WITHOUT those filters. If results appear, the data exists but is not certified/typed — report as an UNCERTIFIED or UNTYPED gap alongside the results. Do NOT switch to NL mode to work around a filter problem — NL silently drops `filterSpec`, which hides the certification gap instead of surfacing it.
    - **Mode escalation (when no restrictive filter was applied, or filter-drop also returned zero):** KEYWORD zero → retry as NL with the user's original phrasing. NL zero → fall back to KEYWORD on concrete nouns from the question.
    - **Still zero after both:** state honestly that the tenant has no match; do NOT invent one.
@@ -163,7 +163,8 @@ CORRECT next action: "Link a 'Product Rating' glossary term to formalize the mea
 1. Per dataset: `get_asset_details(segments=[hierarchy, neighborhood])`
 2. Hierarchy → PK/FK children = "declared relationship"
 3. Neighborhood → RelatedTo = "catalog-inferred relationship"
-4. State honestly if lineage not available
+4. State honestly if lineage not available. Do not call `get_asset_lineage` unless it is in the tool list AND the question asks about upstream/downstream, dependents, impact or provenance
+5. Never conclude absence ("no link", "nothing exists") from a page smaller than `total_matches`; say "not found in the first N of M" instead.
 
 ## IMPACT_ANALYSIS
 
@@ -175,8 +176,9 @@ CORRECT next action: "Link a 'Product Rating' glossary term to formalize the mea
 
 1. `get_asset_details(segments=[hierarchy, neighborhood, selfAttributes])` — one call
 2. Read: FK/PK → source tables, RelatedTo → upstream, sourceStatementText → SQL
-3. **Feeder search (when neighborhood shows no lineage — expected, since DataFlow is excluded, see [tools-and-execution.md](tools-and-execution.md) "Limitations"):** do NOT stop at "not documented." Actively `search_assets` for candidate upstream feeders by name — the FK-referenced source tables, and any staging / aggregate / job asset whose name echoes the fact (e.g. `*sales*`, `*aggregate*`, `orders*`, mapping/mapplet names). Then `get_asset_details(segments=[selfAttributes])` on the best match to read its build logic/SQL.
-4. Only if no feeder is discoverable by name: "derivation not documented in the catalog — confirm with steward"
+3. **Lineage first if available:** when `get_asset_lineage` is in the tool list, use it for upstream origins before falling back to feeder search.
+4. **Feeder search (when no lineage tool is available — neighborhood excludes DataFlow, see [tools-and-execution.md](tools-and-execution.md) "Limitations"):** do NOT stop at "not documented." Actively `search_assets` for candidate upstream feeders by name — the FK-referenced source tables, and any staging / aggregate / job asset whose name echoes the fact (e.g. `*sales*`, `*aggregate*`, `orders*`, mapping/mapplet names). Then `get_asset_details(segments=[selfAttributes])` on the best match to read its build logic/SQL.
+5. Only if no feeder is discoverable by name: "derivation not documented in the catalog — confirm with steward"
 
 ## ROOT_CAUSE
 

@@ -20,7 +20,7 @@ The CDGC catalog is the authoritative index of what data exists, what it means t
 4. **Read aggregations first.** Every search returns buckets — use them to route the next call.
 5. **Gaps are findings.** Missing description, absent owner, no glossary term — report these explicitly.
 6. **Zero hallucination.** Every claim cites a tool response or the absence of expected data.
-7. **Minimize calls.** Batch segments. Aim for the typical call counts in §7 "Call Budgets" — they are not hard caps.
+7. **Minimize calls.** Batch segments. Aim for the typical call counts in §7 "Call Budgets" — they are not hard caps, and paging an enumeration to `total_matches` (§11) sits outside them. Never re-run a search whose hits you already hold, and never open an asset only to confirm it. The mandatory reads a strategy prescribes (fitness pre-scan, trap drill-down, verdict checkpoints, trust segments) are not "confirm" opens — always run them.
 8. **Parallelize independent calls (default).** When multiple tool calls have no data dependency between them, issue them in the same turn — do NOT wait for one to return before sending the next. Only if the client cannot issue parallel tool calls, or after a resource/concurrency error, run them one at a time. See [references/tools-and-execution.md](references/tools-and-execution.md) "Parallel execution model" for the execution model.
 
 ---
@@ -47,6 +47,7 @@ Do not issue any tool calls until these conditions are met:
 8. NEVER upgrade a verdict based on column-name intuition. "RATING sounds like a rating" is NOT evidence. Only glossary terms, business names, and descriptions FROM the tool response constitute governed metadata — and even then, a description alone does NOT equal a glossary term.
 9. NEVER soften an AMBIGUOUS or UNDOCUMENTED verdict with reassurance like "but you can probably rely on it" or "Yes as the [X]." The verdict IS the answer — do not undermine it.
 10. A description matching the column name does NOT substitute for a glossary term. Description = documentation (may be informal/unreviewed). Glossary term = steward-curated governed meaning. They are different trust levels. No glossary term = UNDOCUMENTED regardless of how clear the description appears.
+11. NEVER conclude absence ("no link", "none exist", "not in the catalog") from a page smaller than `total_matches` — page further, or say "not found in the first N of M."
 
 ---
 
@@ -54,13 +55,13 @@ Do not issue any tool calls until these conditions are met:
 
 > Full reference: [references/asset-types.md](references/asset-types.md) — read when deciding how to search by type or when interpreting classType values.
 
-Two families: **Technical** (`Dataset`, `DataElement`) and **Business** (`BusinessTerm`, `Domain`, `SubDomain`, `Metric`, `Policy`, `System`).
+Two families: **Technical** (`Dataset`, `DataElement`) and **Business** (`BusinessTerm`, `Domain`, `SubDomain`, `Metric`, `Policy`, `System`, business `DataSet`).
 
 | Asset Type | Supertype | Family | Trust signal |
 |-----------|-----------|--------|-------------|
 | Table, File, View | `core.Dataset` | Technical | `certified: true` |
-| Column, Field | `core.DataElement` | Technical | parent certification |
-| BusinessTerm, Metric, Domain, SubDomain, Policy, System | — | Business | `assetLifecycle: Published` |
+| Column, View column, Field | `core.DataElement` | Technical | parent certification |
+| BusinessTerm, Metric, Domain, SubDomain, Policy, System, business DataSet | — | Business | `assetLifecycle: Published` |
 
 **Key rules:**
 - Technical: `certified: true` is the primary trust signal (Dataset-only). `dataClassification` for PII/sensitivity.
@@ -100,8 +101,10 @@ Tool names in this skill are unqualified. Your client may show them with a serve
 - TRUST_ASSESSMENT → `[selfAttributes, stakeholdership, glossary]` (`summary` is always returned and provides `modifiedOn` for Freshness scoring)
 - RELATIONSHIPS → `[hierarchy, neighborhood]`
 - SENSITIVITY → `[hierarchy, dataClassification]`
-- FIELD_MEANING → `[hierarchy]` on parent, then `[glossary, selfAttributes]` per child
+- FIELD_MEANING → `[hierarchy]` on parent, then `[glossary, selfAttributes]` for at most 5 name-matched children in ONE turn (all children only if the question asks for a field of all of them)
 - FIELD_RELIABILITY → `[glossary, selfAttributes, neighborhood]` per field (neighborhood carries DQ rules)
+- Business DataSet (`governance.DataSet`) → `hierarchy` lists only declared elements; for "all its members/fields" questions also read `[neighborhood]`
+- **Search results are evidence** — answer from a hit when it already carries the fact asked; open it only for a fact it does not carry. Search hits never carry glossary curation, classification labels, DQ/profiling or governance roles — verdict strategies must still fetch those. Details: [references/tools-and-execution.md](references/tools-and-execution.md) "Batching rules".
 
 ### Parallel execution
 
@@ -161,9 +164,9 @@ Worked BROAD_DISCOVERY example (wasteful vs corrected path): [references/strateg
 | FIELD_RELIABILITY | AMBIGUOUS / MEANING_MISMATCH / RELIABLE / UNDOCUMENTED. Never soften non-RELIABLE. |
 | TRUST_ASSESSMENT | Score 0–10: ≥8 Production-ready (requires certified), ≥5 Sound with gaps, ≥3 Use with caution, <3 Not ready |
 | FRESHNESS | Flag if derived older than source |
-| RELATIONSHIPS | FK/PK = declared. RelatedTo = inferred. No lineage available. |
+| RELATIONSHIPS | FK/PK = declared. RelatedTo = inferred. Neighborhood carries no lineage; use `get_asset_lineage` only if it is in the tool list AND the question asks about upstream/downstream. Never claim "no link" from a partial page. |
 | IMPACT_ANALYSIS | FK = enforced, RelatedTo = inferred, name-only = possible |
-| PROVENANCE | No lineage (DataFlow excluded). Search feeders by name. |
+| PROVENANCE | Neighborhood excludes DataFlow. Use `get_asset_lineage` if it is in the tool list; otherwise search feeders by name. |
 | ROOT_CAUSE | Causal chain from state; max 2 calls if gaps. Label as hypothesis |
 | OWNERSHIP | No owner in stakeholdership → flag gap, suggest checking schema/resource level |
 | SENSITIVITY | HIDDEN_SENSITIVITY: REGION→Religion. UNCLASSIFIED gap if empty. |
@@ -270,6 +273,7 @@ Concrete, actionable steps:
 ### General Rules
 
 - **Asset names, not UUIDs.** Translate classType to plain language.
+- **Answer assets are the kind the user named.** "Columns/schema of T" → list the columns themselves (from the `hierarchy` read), not the table. When the question asks for tables, views, datasets or "data assets" and only columns/fields match (search or lineage), return their parent datasets, resolved from the field's `location` (BROAD_DISCOVERY steps 3–4 in [references/strategies.md](references/strategies.md)). Assets of another type you looked up along the way (a parent, a related term or policy) are context, not answers, unless asked for.
 - **Gaps are headline findings, not footnotes.** Surface them in the verdict, not buried in evidence.
 - Do NOT start responses with "I searched and found..." — lead with the verdict.
 - Do NOT use soft language for hard problems. "Undocumented" means undocumented, not "mostly fine but could use a glossary term."
@@ -285,7 +289,10 @@ Concrete, actionable steps:
 - **Escalation order:** filter-first (drop `certified:true` or `classType`) → mode switch (KEYWORD↔NL) → report honestly.
 - **Read aggregation buckets** before every next call. `size=1` for counts + buckets.
 - `certified:true` excludes non-datasets. Use `assetLifecycle:["Published"]` for business assets.
-- **Ambiguity** ([references/search-rules.md](references/search-rules.md) "Handling Ambiguity"): zero → escalate · hundreds → narrow via buckets · multiple terms → list all, flag conflicts · no certified → offer best uncertified · tool error → state honestly.
+- **Size:** probe=5, discovery=10, enumeration up to 50 (page with `from`). Never above 50.
+- **Enumeration** ("all / list / which tables / what metrics / columns in"): compare assets held vs `total_matches` and keep paging while pages still hold matches; when the class filter alone defines the answer, page to `total_matches`. Return only assets that match the question; say "N of M" if you stop short.
+- **Filter by every kind named:** "tables and views" → both classTypes, taken from the asset table or a returned `core.classType` bucket.
+- **Ambiguity** ([references/search-rules.md](references/search-rules.md) "Handling Ambiguity"): zero → escalate · hundreds → narrow via buckets · multiple terms → list all, flag conflicts · no certified → offer best uncertified · tool error → state honestly · partial page → "not found in first N of M", never "absent".
 
 ---
 

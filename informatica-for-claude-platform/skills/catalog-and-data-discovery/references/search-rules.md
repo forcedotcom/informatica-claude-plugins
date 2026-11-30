@@ -31,10 +31,22 @@ Before next call. Small named = signal. Large generic = noise.
 - `certified:true` excludes non-datasets (never on glossary probes).
 - `assetLifecycle:["Published"]` works on all types.
 - **Do not use `filterSpec.types`** — the server ignores it (silent no-op). Canonical: [asset-types.md](asset-types.md) §3.4 B. Use NL mode for supertype-level intent.
+- **Filter values.** When you filter by `classType`, take the values from the [asset-types.md](asset-types.md) asset table or from a `core.classType` bucket of an earlier response, and include the class of EACH kind the question names ("tables and views" → Table + View).
 
 ## Size guidelines
 
-- probe = 5, discovery = 10, pagination = 20 max. Never > 20.
+- probe = 5, discovery = 10, enumeration up to 50 (page with `from`). Never above 50.
+
+## Enumeration
+
+For "all / list / which tables / what metrics / columns in" questions:
+
+- Compare the assets you hold with `total_matches` and page with `from` while pages still hold matches for the question.
+- When the class filter alone defines the answer (all metrics, all columns of T), page to `total_matches`. Paging is exempt from the per-strategy call cap (SKILL.md §1 principle 7).
+- A filter narrows for relevance; it does not replace paging.
+- If a plural question returns only a few hits, also search its single words/synonyms and the hits' origin with the class filter in the same turn.
+- **Precision:** return only assets that match the question — filter the paged set against the question before reporting; do not dump every page.
+- If you stop short of `total_matches`, say "N of M" — never imply the list is complete.
 
 ## Free aggregations
 
@@ -76,7 +88,8 @@ With no query term the ranking is arbitrary and the result set is paginated — 
 
 **Canonical definition: BROAD_DISCOVERY step 3 in [strategies.md](strategies.md).**
 
-- **Zero results → follow the escalation order.** Filter-first: if `certified:true` or `classType` was applied, retry the SAME mode WITHOUT those filters before switching modes (surfaces UNCERTIFIED/UNTYPED gaps). Mode switch: only after filter-drop also returned zero — KEYWORD zero → NL; NL zero → KEYWORD on concrete nouns. Do NOT retry a compound phrase as another KEYWORD compound (see compound phrase hard rule above). If still empty after both, report honestly.
+- **Zero results → follow the escalation order.** Filter-first: if `certified:true` or `classType` was applied, retry the SAME mode WITHOUT those filters before switching modes (surfaces UNCERTIFIED/UNTYPED gaps). Mode switch: only after filter-drop also returned zero — KEYWORD zero → NL; NL zero → KEYWORD on concrete nouns. Do NOT retry a compound phrase as another KEYWORD compound (see compound phrase hard rule above). If still empty after both, report honestly. Do not re-issue an identical search (same terms, mode and filters) whose hits you already hold.
+- Partial page → never conclude absence from a page smaller than `total_matches`; page further or say "not found in the first N of M."
 - Hundreds of matches → narrow via aggregation buckets, or add `certified:true` filter to surface the trusted subset
 - Multiple terms → list all, flag conflicts
 - No certified → say so, offer best uncertified

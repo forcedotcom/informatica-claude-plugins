@@ -32,7 +32,12 @@ Fetch full details of one asset by identity. Always returns a `resolvedSummary` 
 
 ## Batching rules
 
-Canonical list: SKILL.md §4 "Batching rules" (always loaded). Combine segments into one call per asset.
+Canonical list: SKILL.md §4 "Batching rules" (always loaded). Combine segments into one call per asset. Details for the rules summarised there:
+
+- **Search results are evidence.** If a search hit already shows what the question asks (name, type, location, description, owner), answer from it; open a hit only for a fact it does not carry and the question asks for. Never open a hit just to confirm it or to rule it out. For list, membership and "which X have Y" questions, the search listing is the answer.
+  - **Guard:** search hits never carry glossary `curationStatus`, `dataClassification` labels, DQ/profiling stats or governance roles. Any strategy whose verdict depends on those (FIELD_RELIABILITY checkpoint, TRUST_ASSESSMENT, SENSITIVITY, BROAD_DISCOVERY fitness pre-scan and trap drill-down) must still fetch the segments — those are required reads, not confirmations.
+- **Attribute across a set** ("which of these columns/models/datasets have sensitivity / environment / owner X"): run ONE search scoped to the parent with the attribute value as the query or filter. If it returns hits, they are the answer; do not open them to re-check the attribute. Open children only if the search cannot carry the attribute, then in ONE batch (cap 5 unless the question asks for all).
+- **Business DataSet** (`governance.DataSet`): `hierarchy` lists only its declared elements. For questions about all its members, fields, descriptions or sensitivity also read `[neighborhood]` and treat the associated technical elements as members.
 
 ## Parallel execution model
 
@@ -75,7 +80,7 @@ Round 3:  get_asset_details(date column, [glossary])      — fiscal wiring
 
 ## Limitations (state when relevant)
 
-1. No lineage — `DataFlow` is excluded from `neighborhood`.
+1. `neighborhood` excludes `DataFlow`; when `get_asset_lineage` is in the tool list, use it for lineage, upstream/downstream and impact questions (only when the question asks for them). Otherwise there is no lineage — search feeders by name.
 2. FK/PK objects appear as `hierarchy` children; the join they define ALSO appears in `neighborhood` as a `core.PKFK` table-to-table edge — both are valid evidence of a declared relationship.
 3. `neighborhood` excludes `DataFlow` lineage, `ParentChild`, and `ClassifiedAs` associations.
 4. No reverse lookup — search by name to find dependents.

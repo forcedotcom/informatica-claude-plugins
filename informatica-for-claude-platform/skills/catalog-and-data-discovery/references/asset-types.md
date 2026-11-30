@@ -20,12 +20,15 @@ Business assets share a common abstract type called `core.IClassBusiness`. More 
 | Table | `core.Dataset` | `com.infa.odin.models.relational.Table` | Technical | summary, hierarchy, selfAttributes, dataClassification, stakeholdership |
 | File | `core.Dataset` | `com.infa.odin.models.file.File` | Technical | summary, dataClassification, stakeholdership |
 | Column | `core.DataElement` | `com.infa.odin.models.relational.Column` | Technical | summary, glossary, dataClassification, selfAttributes |
+| View | `core.Dataset` | `com.infa.odin.models.relational.View` | Technical | summary, hierarchy, selfAttributes, dataClassification, stakeholdership |
+| View column | `core.DataElement` | `com.infa.odin.models.relational.ViewColumn` | Technical | summary, glossary, dataClassification, selfAttributes |
 | Business Term | — | `com.infa.ccgf.models.governance.BusinessTerm` | Business | summary, stakeholdership, neighborhood |
 | Metric | — | `com.infa.ccgf.models.governance.Metric` | Business | summary, stakeholdership |
 | Domain | — | `com.infa.ccgf.models.governance.Domain` | Business | summary, stakeholdership |
 | SubDomain | — | `com.infa.ccgf.models.governance.SubDomain` | Business | summary, stakeholdership |
 | Policy | — | `com.infa.ccgf.models.governance.Policy` | Business | summary, selfAttributes, stakeholdership |
 | System | — | `com.infa.ccgf.models.governance.System` | Business | summary, stakeholdership |
+| Business dataset | — | `com.infa.ccgf.models.governance.DataSet` | Business | summary, neighborhood, stakeholdership |
 
 `classType` values above are examples of what a real search returns; do **not** hard-code them as the only accepted match. When the intent is "any table" or "any column" regardless of source, use NL mode (§3.4 A in this file) — the `filterSpec.types` path is unavailable (see §3.4 B).
 
