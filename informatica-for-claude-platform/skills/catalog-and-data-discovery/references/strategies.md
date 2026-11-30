@@ -1,6 +1,6 @@
 # Strategy Procedures — Full Reference
 
-> Canonical source for SKILL.md §7 (Strategies). Read when the agent has classified the intent and needs the full procedure for that strategy.
+> Canonical source for SKILL.md §6 (Strategies). Read when the agent has classified the intent and needs the full procedure for that strategy.
 
 **Contents:** BROAD_DISCOVERY · AUTHORITY_COMPARE · FIELD_MEANING · FIELD_RELIABILITY · TRUST_ASSESSMENT · FRESHNESS · RELATIONSHIPS · IMPACT_ANALYSIS · PROVENANCE · ROOT_CAUSE · OWNERSHIP · SENSITIVITY · POLICY · SAFE_USAGE · COMPLIANCE_FLAG · Worked illustration — period-scoped BROAD_DISCOVERY (wasteful vs corrected) · Gap report examples
 
@@ -115,7 +115,7 @@
    - "ID could be read as 'ItemID' (aligned with PK + business name), but 'Incident Details' is also ACCEPTED — two conflicting governed meanings cannot both be correct, so the field is AMBIGUOUS until one is removed."
 
    **C. Gaps**
-   List every gap found per SKILL.md §10 Part 3 (Gaps), or state that none were found.
+   List every gap found per SKILL.md §9 Part 3 (Gaps), or state that none were found.
 
    **D. Next Actions**
    Concrete steps to resolve gaps or proceed:
@@ -267,7 +267,7 @@ Example question, over a messy multi-vertical tenant: *"What's our customer reve
 
 ## Gap report examples
 
-Example rows for SKILL.md §10 Part 3 (Gaps). Severity levels are defined there.
+Example rows for SKILL.md §9 Part 3 (Gaps). Severity levels are defined there.
 
 | Gap Type | Asset/Field | Detail | Severity |
 |----------|------------|--------|----------|

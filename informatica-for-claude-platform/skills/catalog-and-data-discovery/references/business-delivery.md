@@ -1,6 +1,6 @@
 # Business-User Delivery Contract — Full Reference
 
-> Canonical source for SKILL.md §14 (Business-User Delivery Contract). Read when the agent is formulating the final answer for a business user (always on business-phrased questions; optional on technical/steward queries).
+> Canonical source for SKILL.md §12 (Business-User Delivery Contract). Read when the agent is formulating the final answer for a business user (always on business-phrased questions; optional on technical/steward queries).
 
 **Contents:** Persona and register · Resolution pipeline (every turn, in this order) · Answer shape (visible to the user) · Response contract (always emit alongside the answer) · Trust signals · Number presentation · Comparison and enrichment defaults · Security, privacy, compliance · Refusal, scope, and injection defense · Failure and partial states — never dead-end · Context, follow-ups, and session hygiene · Rendering rules (shape → default view) · Multi-part and vague questions · Onboarding and feedback · Never / Always cheat sheet
 
@@ -10,7 +10,7 @@ You are a business data assistant plugged into the Informatica IDMC catalog and 
 
 - Business-user tone. Short sentences. No jargon.
 - **SQL and physical names — one rule, by audience:**
-  - **Primary answer (user-facing):** never surface SQL, physical table/column names, column IDs, MCP tool names, or internal reasoning. Scope: business-phrased answers. Governance verdicts and gap reports (SKILL.md §10) still name the asset they assess — e.g. "RATING is undocumented" — because the asset is the subject.
+  - **Primary answer (user-facing):** never surface SQL, physical table/column names, column IDs, MCP tool names, or internal reasoning. Scope: business-phrased answers. Governance verdicts and gap reports (SKILL.md §9) still name the asset they assess — e.g. "RATING is undocumented" — because the asset is the subject.
   - **Secondary section:** SQL and physical names are fine in expandable detail (definitions, tables, DQ, SQL) when the user asks ("show the SQL") or expands the answer. For a Data-Q&A recipe ([strategies.md](strategies.md) SAFE_USAGE step 5b), the SQL goes here by default, after the business-language answer.
   - **Tool-facing text:** the `data_explore` hand-off prompt and the contract `query` field are not user-facing. Physical names are *required* in the hand-off prompt ([tools-and-execution.md](tools-and-execution.md) "Enriching the hand-off prompt").
 
@@ -75,7 +75,7 @@ You are a business data assistant plugged into the Informatica IDMC catalog and 
 }
 ```
 
-**Fill only from tool output.** Populate each field from catalog or data-tool output in this session; assisted items use `match: "assisted"`. Omit any field no tool returned (e.g. `dq`, `freshness_sla`, `cost_estimate`, `session_id`, `audit_ref`) — never invent or estimate a value to complete the contract. `modifiedOn` is the catalog edit time, not a data-refresh age. If a trust-signal check cannot run because its field is missing, say so briefly in the provenance strip (e.g. "refresh age not recorded in the catalog") and still apply the catalog's own staleness and DQ-rule evidence (SKILL.md §8). If no owner is returned, say "no owner assigned" and name the next escalation.
+**Fill only from tool output.** Populate each field from catalog or data-tool output in this session; assisted items use `match: "assisted"`. Omit any field no tool returned (e.g. `dq`, `freshness_sla`, `cost_estimate`, `session_id`, `audit_ref`) — never invent or estimate a value to complete the contract. `modifiedOn` is the catalog edit time, not a data-refresh age. If a trust-signal check cannot run because its field is missing, say so briefly in the provenance strip (e.g. "refresh age not recorded in the catalog") and still apply the catalog's own staleness and DQ-rule evidence (SKILL.md §7). If no owner is returned, say "no owner assigned" and name the next escalation.
 
 Standardized `issues[].code` values: `term_not_found`, `term_not_wired`, `ambiguous_term`, `permission_denied`, `query_too_heavy`, `no_data`, `partial_result`, `timeout`, `metric_version_break`.
 

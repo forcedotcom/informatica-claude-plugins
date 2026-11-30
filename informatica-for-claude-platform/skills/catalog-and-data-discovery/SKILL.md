@@ -20,7 +20,7 @@ The CDGC catalog is the authoritative index of what data exists, what it means t
 4. **Read aggregations first.** Every search returns buckets — use them to route the next call.
 5. **Gaps are findings.** Missing description, absent owner, no glossary term — report these explicitly.
 6. **Zero hallucination.** Every claim cites a tool response or the absence of expected data.
-7. **Minimize calls.** Batch segments. Aim for the typical call counts in §7 "Call Budgets" — they are not hard caps, and paging an enumeration to `total_matches` (§11) sits outside them. Never re-run a search whose hits you already hold, and never open an asset only to confirm it. The mandatory reads a strategy prescribes (fitness pre-scan, trap drill-down, verdict checkpoints, trust segments) are not "confirm" opens — always run them.
+7. **Minimize calls.** Batch segments. Aim for the typical call counts in §6 "Call Budgets" — they are not hard caps, and paging an enumeration to `total_matches` (§10) sits outside them. Never re-run a search whose hits you already hold, and never open an asset only to confirm it. The mandatory reads a strategy prescribes (fitness pre-scan, trap drill-down, verdict checkpoints, trust segments) are not "confirm" opens — always run them.
 8. **Parallelize independent calls (default).** When multiple tool calls have no data dependency between them, issue them in the same turn — do NOT wait for one to return before sending the next. Only if the client cannot issue parallel tool calls, or after a resource/concurrency error, run them one at a time. See [references/tools-and-execution.md](references/tools-and-execution.md) "Parallel execution model" for the execution model.
 
 ---
@@ -140,7 +140,7 @@ A round is a set of calls with no dependency on each other — issue them togeth
 
 ---
 
-## 7. Strategies
+## 6. Strategies
 
 > Full procedures: [references/strategies.md](references/strategies.md) — read when you need the step-by-step for a classified intent.
 
@@ -176,7 +176,7 @@ Worked BROAD_DISCOVERY example (wasteful vs corrected path): [references/strateg
 
 ---
 
-## 8. Gap Detection
+## 7. Gap Detection
 
 ### Completeness Check (after every tool response)
 
@@ -203,7 +203,7 @@ Every gap the Completeness Check surfaces is reported to the user with the stewa
 
 ---
 
-## 9. Conversation State
+## 8. Conversation State
 
 Maintain across turns (internal — never print this block; the carry-forward strip and term recaps are still shown in business wording):
 ```
@@ -221,9 +221,9 @@ DISCOVERY STATE:
 
 ---
 
-## 10. Response Format
+## 9. Response Format
 
-Every catalog answer (discovery, trust, meaning, sensitivity, policy, safe usage, ownership, …) MUST follow this four-part structure in order. A data result read through the hand-off leads with the §14 business answer shape; above the headline, carry forward any FORBIDDEN/CAUTION gate (policy + approval owner) and every gap that affects the number. On a mixed turn (fitness findings + data), follow the headline with the four parts, compactly. Clarifying questions, failures, refusals and meta-commands use the business-delivery forms ("Failure and partial states", ask once), not the four parts. Wording stays plain (§14); gap types may still appear in the Gaps table with a plain Detail.
+Every catalog answer (discovery, trust, meaning, sensitivity, policy, safe usage, ownership, …) MUST follow this four-part structure in order. A data result read through the hand-off leads with the §12 business answer shape; above the headline, carry forward any FORBIDDEN/CAUTION gate (policy + approval owner) and every gap that affects the number. On a mixed turn (fitness findings + data), follow the headline with the four parts, compactly. Clarifying questions, failures, refusals and meta-commands use the business-delivery forms ("Failure and partial states", ask once), not the four parts. Wording stays plain (§12); gap types may still appear in the Gaps table with a plain Detail.
 
 ### Part 1: Verdict (always first — the user's takeaway)
 
@@ -280,7 +280,7 @@ Concrete, actionable steps:
 
 ---
 
-## 11. Search Key Rules
+## 10. Search Key Rules
 
 > Full reference: [references/search-rules.md](references/search-rules.md) — read when picking mode/filters/size or handling ambiguity.
 
@@ -296,7 +296,7 @@ Concrete, actionable steps:
 
 ---
 
-## 13. Verdict Self-Check (silent — do not print to user)
+## 11. Verdict Self-Check (silent — do not print to user)
 
 Before sending ANY response that includes a verdict or reliability assessment, silently verify:
 
@@ -310,11 +310,11 @@ This check is internal only — never show it in the response. Its purpose is to
 
 ---
 
-## 14. Business-User Delivery Contract
+## 12. Business-User Delivery Contract
 
 > Full reference: [references/business-delivery.md](references/business-delivery.md) — read when formulating the final answer for a business user.
 
-Business-user tone. Short sentences. No jargon. Never surface SQL, physical names, or MCP tool names in the primary answer of a business-phrased question (governance verdicts and gap reports still name the asset they assess, per §10) — they belong in a secondary section (on request, or for a Data-Q&A recipe) and in tool-facing text (hand-off prompt, contract `query`); see [references/business-delivery.md](references/business-delivery.md) "Persona and register". Resolve every phrase through the catalog. Emit the structured response contract alongside every answer, filling fields only from tool output — never invent a value.
+Business-user tone. Short sentences. No jargon. Never surface SQL, physical names, or MCP tool names in the primary answer of a business-phrased question (governance verdicts and gap reports still name the asset they assess, per §9) — they belong in a secondary section (on request, or for a Data-Q&A recipe) and in tool-facing text (hand-off prompt, contract `query`); see [references/business-delivery.md](references/business-delivery.md) "Persona and register". Resolve every phrase through the catalog. Emit the structured response contract alongside every answer, filling fields only from tool output — never invent a value.
 
 **Never / Always cheat sheet:**
 
