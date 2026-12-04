@@ -1,0 +1,25 @@
+{
+  "_comment": "OPTIONAL exclusion config for the AI-Ready Data Intelligence. Copy this file, edit the patterns, and hand it to the skill when it asks. If you do not supply a config, nothing is excluded and the assessment scores the default source set (backward-compatible). See references/scoping.md.",
+
+  "_comment_scope": "All exclusions apply ONLY to the shortlisted in-scope catalog sources (the confirmed <= 30 sources), never to the whole estate.",
+
+  "excludeSourceNamePatterns": [
+    "_comment: wildcard/regex patterns for whole catalog sources to drop from scope, e.g. sandbox or scratch sources the AI never uses",
+    "sandbox_*",
+    "*_scratch"
+  ],
+
+  "excludeSchemaPatterns": [
+    "_comment: wildcard/regex patterns for schemas to drop within an in-scope source",
+    "staging_*",
+    "tmp_*"
+  ],
+
+  "excludeAssetNamePatterns": [
+    "_comment: wildcard/regex for asset names (tables, datasets, columns) the AI never touches and you do not curate. These are appended to NL search queries as exclusions, e.g. 'excluding objects named temp* or test*'.",
+    "temp_*",
+    "test_*",
+    "*_bkp",
+    "*_old"
+  ]
+}

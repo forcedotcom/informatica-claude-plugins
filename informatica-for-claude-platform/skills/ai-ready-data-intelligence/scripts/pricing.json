@@ -1,0 +1,5 @@
+{
+  "source": "Optional rates per million tokens. This file ships with no vendor model names. Set defaultModel and models for the host, or override with PERF_PRICING. Unlisted models are reported, not priced as a guessed vendor.",
+  "defaultModel": "",
+  "models": {}
+}
