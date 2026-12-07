@@ -2,9 +2,9 @@
 
 > Canonical source for SKILL.md §4 (Tools & Segments). Read when the agent is about to issue tool calls (especially multi-round scenarios or data-exploration hand-off).
 
-**Contents:** search_assets — find assets by query + filters · get_asset_details — fetch typed asset by identity · Segments · Batching rules · Parallel execution model · Limitations (state when relevant) · Reading actual data — hand off to informatica-data-exploration · Enriching the hand-off prompt (MANDATORY)
+**Contents:** search_assets — find assets by query + filters · get_asset_details — fetch typed asset by identity · Segments · Batching rules · Parallel execution model · Limitations (state when relevant) · Lineage — get_asset_lineage · Reading actual data — hand off to informatica-data-exploration · Enriching the hand-off prompt (MANDATORY)
 
-Two read-only discovery tools. This skill does NOT enrich, edit, classify, or certify assets — those are steward workflows outside its scope. When a gap is found, the skill reports it and points to the steward; it never proposes to write to the catalog.
+Read-only discovery tools (`search_assets`, `get_asset_details`, and `get_asset_lineage` when it is in the tool list). This skill does NOT enrich, edit, classify, or certify assets — those are steward workflows outside its scope. When a gap is found, the skill reports it and points to the steward; it never proposes to write to the catalog.
 
 ## `search_assets` — find assets by query + filters
 
@@ -80,11 +80,26 @@ Round 3:  get_asset_details(date column, [glossary])      — fiscal wiring
 
 ## Limitations (state when relevant)
 
-1. `neighborhood` excludes `DataFlow`; when `get_asset_lineage` is in the tool list, use it for lineage, upstream/downstream and impact questions (only when the question asks for them). Otherwise there is no lineage — search feeders by name.
+1. `neighborhood` excludes `DataFlow`; lineage comes only from `get_asset_lineage` (see "Lineage" below). Without that tool there is no lineage — search feeders by name.
 2. FK/PK objects appear as `hierarchy` children; the join they define ALSO appears in `neighborhood` as a `core.PKFK` table-to-table edge — both are valid evidence of a declared relationship.
 3. `neighborhood` excludes `DataFlow` lineage, `ParentChild`, and `ClassifiedAs` associations.
-4. No reverse lookup — search by name to find dependents.
+4. No reverse lookup in `search_assets` / `get_asset_details` — use `get_asset_lineage(direction=downstream)` when available, and search by name to find dependents it does not capture.
 5. `data_explore` / `master_data_explore` expose **no structured field for resolved catalog facts** — resolved measures, filters, and date ranges must ride inside the free-text `prompt` (see "Enriching the hand-off prompt" below). The pre-hand-off verification gate below is required because prompt enrichment is not otherwise enforced.
+
+## Lineage — `get_asset_lineage`
+
+**When to call:** only for questions about origins / feeds / derivation (PROVENANCE, `upstream`), downstream use / sharing / exposure / dependents / impact (IMPACT_ANALYSIS, `downstream`), or a field-problem trace (ROOT_CAUSE, `both`). Never for column, meaning or join questions that do not ask about flow.
+
+**Call shape:** `get_asset_lineage(asset_identity=<UUID>, direction=upstream|downstream|both, depth=3)`. It has no dependency on `get_asset_details` for the same asset — issue both in the same round. With several anchors, issue one lineage call per anchor in the same round.
+
+**Reading the response:**
+- `result.assets` — every connected asset keyed by UUID (`name`, `classType`, `location`). Mapping tasks (`...MappingTaskInstance`, `...Mapping`) are the jobs that move the data; views, tables and reports are the consumers or sources.
+- `result.outbound.hops[]` (downstream) / `result.inbound.hops[]` (upstream) — `distance` 1..depth, each `lineageRefs[]` entry is `fromIdentity → toIdentity` with `associationKind: core.DataFlow`. Rebuild the chain from these refs; `distance` is the hop count from the anchor.
+- To go further than `depth`, call again on the last hop's asset. To describe a connected asset, `get_asset_details` on its UUID.
+
+**Empty result.** `"assets": {}` with no hops is common: lineage is captured only for sources whose ETL/BI metadata was scanned (e.g. a warehouse loaded by catalogued mapping tasks has it; a directly-loaded schema often does not). Treat it as "no lineage captured for this asset" — a gap to report — and fall through to the declared-key and by-name evidence (strategies.md IMPACT_ANALYSIS step 3, PROVENANCE step 4). Never conclude "not shared", "no downstream" or "origin unknown" from it (SKILL.md §2 rule 12).
+
+**Evidence labels:** lineage edges are **captured DataFlow** — the strongest dependency evidence. Declared FK/PKFK edges are **declared**, RelatedTo is **inferred**, name matches are **possible**. Keep the labels distinct in the answer.
 
 ## Reading actual data — hand off to `informatica-data-exploration`
 

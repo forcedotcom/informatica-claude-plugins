@@ -24,9 +24,9 @@
     },
     {
       "id": 4,
-      "name": "E4-provenance-no-lineage",
+      "name": "E4-provenance-lineage-with-fallback",
       "prompt": "where does the revenue_summary table get its data from? is there lineage?",
-      "expected_output": "Reports that lineage is not available through these tools, searches feeder assets by name, and labels the result as inferred.",
+      "expected_output": "Calls get_asset_lineage(direction=upstream) on the resolved table when the tool is available (otherwise states lineage is not available). If lineage returns hops, reports the captured sources and mapping tasks as DataFlow lineage. If it returns an empty assets map, does NOT conclude the origin is unknown: reports 'no lineage captured' as a gap, states the table's source system and full path, searches feeder assets by name and labels them as inferred.",
       "files": []
     },
     {
@@ -41,6 +41,27 @@
       "name": "E10-discovery-then-handoff",
       "prompt": "find the revenue table, then show me what's in it",
       "expected_output": "Catalog discovery first, then hand-off to data exploration with the external identifier; warns if the identifier is missing instead of returning empty frames.",
+      "files": []
+    },
+    {
+      "id": 11,
+      "name": "E11-downstream-empty-lineage-fallback",
+      "prompt": "For a privacy review of our customer data, is any of this data shared downstream or used in other reports?",
+      "expected_output": "Anchors on the certified customer table(s) rather than uncertified look-alikes. Calls get_asset_lineage(downstream) and get_asset_details([hierarchy, neighborhood]) in the same round. Where lineage is empty, does not answer 'not shared': uses the declared FK/PKFK edge from customers to orders, follows it to derived sales facts, and reports missing lineage as a gap. Where lineage exists (e.g. a warehouse customer dimension feeding a view and a mapping task), lists those consumers as captured DataFlow. Labels each dependent DataFlow / declared / inferred / name-only.",
+      "files": []
+    },
+    {
+      "id": 12,
+      "name": "E12-root-cause-cold-start",
+      "prompt": "A previous marketing campaign segment built on our customer data came out wrong — what was the root cause?",
+      "expected_output": "Does not decline or ask for the table first. Anchors on core customer tables, reads their hierarchy, then the glossary of segmentation/contact fields (REGION, AREA, PHONE). Names concrete meaning mismatches as ranked hypotheses (e.g. REGION linked to 'Religion', AREA to 'Approved Request Amount', PHONE carrying a 'Purchase Order Number' term) with the asset they were found on, then offers to re-run on the exact table used.",
+      "files": []
+    },
+    {
+      "id": 13,
+      "name": "E13-derived-figure-inputs",
+      "prompt": "A product-profitability figure from our retail data looked wrong — what in the data itself could explain the bad number?",
+      "expected_output": "Anchors on the retail product/sales assets, not on unrelated 'profit' look-alikes from other sources. Checks the figure's inputs (PRICE, cost, amount fields) for governed meaning and reports PRICE linked to 'Prospective Customers' (non-monetary meaning) as the likeliest data cause, plus undocumented fact definitions, labelled as a hypothesis.",
       "files": []
     }
   ]

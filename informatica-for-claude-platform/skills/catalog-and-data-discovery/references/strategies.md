@@ -163,29 +163,50 @@ CORRECT next action: "Link a 'Product Rating' glossary term to formalize the mea
 1. Per dataset: `get_asset_details(segments=[hierarchy, neighborhood])`
 2. Hierarchy → PK/FK children = "declared relationship"
 3. Neighborhood → RelatedTo = "catalog-inferred relationship"
-4. State honestly if lineage not available. Do not call `get_asset_lineage` unless it is in the tool list AND the question asks about upstream/downstream, dependents, impact or provenance
+4. Join questions are answered from declared keys and RelatedTo — do not call `get_asset_lineage` for them. Call it only when the question also asks about upstream/downstream, dependents, sharing, impact or provenance (then follow IMPACT_ANALYSIS / PROVENANCE). If no lineage tool is in the tool list, say lineage is not available.
 5. Never conclude absence ("no link", "nothing exists") from a page smaller than `total_matches`; say "not found in the first N of M" instead.
 
 ## IMPACT_ANALYSIS
 
-1. `search_assets(query=<asset/field name>)` → find referencing assets
-2. `get_asset_details(segments=[hierarchy, neighborhood])` for top references
-3. Classify: FK = enforced | RelatedTo = inferred | name-only = possible
+Covers "what would break / what is affected", "is this shared downstream / used in other reports", "who consumes this".
+
+1. **Anchor.** If the asset is not already in state, search the named domain (e.g. `customer`) with `filterSpec={certified:true}` first. Take the certified/governed hits as anchors (usually 1–3). Do not anchor on uncertified look-alikes from other sources (test schemas, demo copies) while certified ones exist; if none are certified, take the top hits from the source the user's wording points to and say so.
+2. **⟦ROUND — independent calls, issue together⟧** for each anchor:
+   - `get_asset_lineage(direction=downstream, depth=3)` (if in the tool list) — captured DataFlow consumers (views, tables, mapping tasks, reports)
+   - `get_asset_details(segments=[hierarchy, neighborhood])` — declared FK children/parents and `core.PKFK` edges, RelatedTo
+   - for a field-level question also `search_assets(query=<field name>)` — name-only references
+3. **Empty lineage is not absence** (SKILL.md §2 rule 12). If lineage returns `"assets": {}`, keep going with step 2's FK/PKFK/RelatedTo evidence and a by-name search for the anchor's key column (e.g. `CUSTOMER_ID`) and table name. Report "no lineage captured for this source" as a gap — never "not shared" or "nothing downstream".
+4. **Follow declared edges one hop.** For each FK/PKFK dependent found (e.g. customers → orders), check whether it feeds a further derived asset — its own `downstream` lineage, or a derived/aggregate asset whose description or name references it (e.g. an `FCT_*` / summary table "derived from RETAIL_ORDERS"). This is how customer → orders → product-sales facts are found when no DataFlow is scanned.
+5. Classify every dependent and say which kind of evidence it is: **DataFlow** (captured lineage) | **FK / PKFK** (declared) | **RelatedTo** (catalog-inferred) | **description-stated** (asset text says it is derived from the anchor) | **name-only** (possible). Never upgrade name-only to confirmed.
+6. Report: anchors with full path, a dependents table (asset · path · mechanism · hop), what is NOT covered (sources without lineage, pages not fetched), and gaps.
 
 ## PROVENANCE
 
-1. `get_asset_details(segments=[hierarchy, neighborhood, selfAttributes])` — one call
-2. Read: FK/PK → source tables, RelatedTo → upstream, sourceStatementText → SQL
-3. **Lineage first if available:** when `get_asset_lineage` is in the tool list, use it for upstream origins before falling back to feeder search.
-4. **Feeder search (when no lineage tool is available — neighborhood excludes DataFlow, see [tools-and-execution.md](tools-and-execution.md) "Limitations"):** do NOT stop at "not documented." Actively `search_assets` for candidate upstream feeders by name — the FK-referenced source tables, and any staging / aggregate / job asset whose name echoes the fact (e.g. `*sales*`, `*aggregate*`, `orders*`, mapping/mapplet names). Then `get_asset_details(segments=[selfAttributes])` on the best match to read its build logic/SQL.
+1. **⟦ROUND — independent calls, issue together⟧** `get_asset_details(segments=[hierarchy, neighborhood, selfAttributes])` AND, when `get_asset_lineage` is in the tool list, `get_asset_lineage(direction=upstream, depth=3)`.
+2. Read: lineage `inbound` hops → captured upstream sources and the mapping tasks that load them; FK/PK → source tables; RelatedTo → upstream candidates; `sourceStatementText` → SQL; description text naming a source ("derived from RETAIL_ORDERS").
+3. **Always state where the asset lives:** source system (resource) name and full path (resource / database / schema / table), plus `origin`. "Where does it come from" with no lineage is still answered by its catalogued source identity.
+4. **Feeder search (when lineage is empty or no lineage tool is available — neighborhood excludes DataFlow, see [tools-and-execution.md](tools-and-execution.md) "Lineage"):** do NOT stop at "not documented." Actively `search_assets` for candidate upstream feeders by name — the FK-referenced source tables, and any staging / aggregate / job asset whose name echoes the fact (e.g. `*sales*`, `*aggregate*`, `orders*`, mapping/mapplet names). Then `get_asset_details(segments=[selfAttributes])` on the best match to read its build logic/SQL. Label these as inferred.
 5. Only if no feeder is discoverable by name: "derivation not documented in the catalog — confirm with steward"
 
 ## ROOT_CAUSE
+
+**With prior state** (assets and facts already established in this conversation):
 
 1. Review state: meaning mismatches, undocumented assets, stale timestamps
 2. Build causal chain from established facts
 3. Only call tools if chain has gaps (max 2 calls)
 4. Report: "likeliest root cause is [X] because [catalog evidence]" — label as hypothesis
+
+**Cold start** (first turn, or no asset established yet — e.g. "a campaign segment came out wrong", "a profitability figure looked wrong", "if we found a problem with a customer field"). Do NOT ask the user to name the asset first, and do NOT stop after 2 calls (SKILL.md §1a item 2):
+
+0. **Anchor on the domain named in the prompt.** Search the entity (`customer`, `product`, `order`) — single keywords, per the compound-phrase gate — with `filterSpec={certified:true}`, then once without it. Anchor on the certified table; for a derived figure, also the certified tables holding its inputs (e.g. the fact plus the product/order tables it is built from). Note uncertified copies from the unfiltered search but do not open them yet. Search the entity and its key fields, not the outcome word: "profit", "segment" and "wrong" match hundreds of look-alikes.
+1. **Field-meaning sweep (budget: one hierarchy round + ONE glossary round).** `get_asset_details(segments=[hierarchy])` on the anchors, then in ONE parallel round `get_asset_details(segments=[glossary, selfAttributes])` on **at most 6 fields** — the ones most relevant to the question — chosen from:
+   - segmentation / targeting fields: REGION, AREA, COUNTRY, CITY, TYPE, CATEGORY, SEGMENT, STATUS, PHONE, EMAIL, consent/RTBF flags
+   - for a **derived figure** (profit, margin, revenue, total): its **inputs** — PRICE, COST, AMOUNT, QUANTITY, DISCOUNT — not only the figure's own column
+   Flag each field whose linked term contradicts its name or type (MEANING_MISMATCH — e.g. REGION → "Religion", AREA → "Approved Request Amount", PRICE → "Prospective Customers"), has 2+ conflicting terms (AMBIGUOUS — e.g. PHONE → "Phone Number" + "Purchase Order Number"), or has no term (UNDOCUMENTED).
+   **Escalate to an uncertified copy only if** the certified anchor lacks the fields in question, or its sweep found no MEANING_MISMATCH/AMBIGUOUS field. Then sweep the top 1 copy the same way (one hierarchy + one glossary round, ≤6 fields). Do not open fields one per round, and do not sweep a second copy.
+2. **Trace (when the question asks about impact or "everything downstream").** Run IMPACT_ANALYSIS steps 2–5 on the anchor (lineage downstream + declared keys, empty lineage is not absence) and, for "root cause", PROVENANCE step 1 upstream.
+3. Report: "likeliest root cause is [field] on [asset] because [catalog evidence]" for each candidate, ranked, labelled as hypotheses. Include the concrete downstream trace when asked (asset · mechanism). If the sweep finds no mismatch, say so explicitly and list what was checked. End by offering to re-run on the exact table/column the user used.
 
 ## OWNERSHIP
 

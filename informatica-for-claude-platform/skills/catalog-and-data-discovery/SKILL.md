@@ -30,7 +30,7 @@ The CDGC catalog is the authoritative index of what data exists, what it means t
 Do not issue any tool calls until these conditions are met:
 
 1. **CDGC Catalog Discovery MCP is reachable.** If any catalog tool (`search_assets`, `get_asset_details`) returns a connection or authentication/session error (not connected, session expired, 401), ask the user to reconnect the Informatica catalog connection in their client, and retry only after they confirm. A 403 / `permission_denied` on a specific asset is an access issue, not a connection issue — see [references/business-delivery.md](references/business-delivery.md) "Failure and partial states".
-2. **At least one searchable term or asset identity exists.** If the user's prompt is too vague to classify intent or construct a search (e.g., "check my data", "help with governance", "what do you think?"), ask a clarifying question — name the kinds of input that would help (asset name, business question, data domain, specific field). Do not run a broad discovery search as a substitute for understanding the question.
+2. **At least one searchable term or asset identity exists.** If the user's prompt is too vague to classify intent or construct a search (e.g., "check my data", "help with governance", "what do you think?"), ask a clarifying question — name the kinds of input that would help (asset name, business question, data domain, specific field). Do not run a broad discovery search as a substitute for understanding the question. A prompt that names a data domain or entity ("our customer data", "a customer field", "a product-profitability figure", "a campaign segment") is NOT too vague, even when it names no table or field: anchor on that domain's governed assets (ROOT_CAUSE step 0 in [references/strategies.md](references/strategies.md)), answer from them, state the assumption, and offer to re-run on another asset — do not ask first.
 3. **Intent is classifiable.** If after clarification the prompt still maps to 0 intents in §5, default to BROAD_DISCOVERY but state the assumption to the user in plain words before proceeding.
 
 ---
@@ -48,6 +48,7 @@ Do not issue any tool calls until these conditions are met:
 9. NEVER soften an AMBIGUOUS or UNDOCUMENTED verdict with reassurance like "but you can probably rely on it" or "Yes as the [X]." The verdict IS the answer — do not undermine it.
 10. A description matching the column name does NOT substitute for a glossary term. Description = documentation (may be informal/unreviewed). Glossary term = steward-curated governed meaning. They are different trust levels. No glossary term = UNDOCUMENTED regardless of how clear the description appears.
 11. NEVER conclude absence ("no link", "none exist", "not in the catalog") from a page smaller than `total_matches` — page further, or say "not found in the first N of M."
+12. An empty `get_asset_lineage` result (`"assets": {}`) means "no lineage captured for this asset", NOT "no upstream/downstream exists". Lineage is scanned per source, so many sources have none. Never answer "not shared", "nothing downstream" or "origin unknown" from empty lineage alone — run the fallback (declared keys + name search, §6 IMPACT_ANALYSIS / PROVENANCE) and report the missing lineage as a gap.
 
 ---
 
@@ -75,12 +76,13 @@ Two families: **Technical** (`Dataset`, `DataElement`) and **Business** (`Busine
 
 > Full reference: [references/tools-and-execution.md](references/tools-and-execution.md) — read when issuing tool calls, especially multi-round scenarios or data-exploration hand-off.
 
-Two read-only discovery tools. This skill does NOT enrich, edit, classify, or certify assets.
+Read-only discovery tools. This skill does NOT enrich, edit, classify, or certify assets.
 
 Tool names in this skill are unqualified. Your client may show them with a server prefix — match each tool by its exact name after the prefix, on the Informatica catalog (or, for `data_explore` / `master_data_explore`, data-exploration) server. `data_explore` and `master_data_explore` are two distinct tools — never substitute one for the other.
 
 - **`search_assets`** — find assets by query + filters. Parameters: `query`, `mode` (KEYWORD/NL), `filterSpec`, `aggregationSpec`, `sortSpec`, `from`, `size`.
 - **`get_asset_details`** — fetch one asset by identity. Parameters: `assetIdentity` (UUID), `identityType` (INTERNAL default), `segments[]`.
+- **`get_asset_lineage`** (when it is in the tool list) — captured DataFlow lineage for one asset. Parameters: `asset_identity` (UUID), `direction` (`upstream` / `downstream` / `both`), `depth` (1–3, default 3). Returns `assets` (connected views, tables, mapping tasks, reports, keyed by UUID) plus `inbound` / `outbound.hops[]` with `fromIdentity → toIdentity` and `associationKind: core.DataFlow`. This is the only source of DataFlow lineage — `neighborhood` excludes it. Use it only when the question asks about origins, feeds, downstream use, sharing/exposure, dependents or impact. Coverage is per source: an empty `assets` map is common and means "not captured" (§2 rule 12). Details: [references/tools-and-execution.md](references/tools-and-execution.md) "Lineage".
 
 **Always use internal UUID** with default `INTERNAL` identity type. Do not use `EXTERNAL` — the `externalId` suffix causes 400 errors. The external ID is only for the data-exploration hand-off, and there it is mandatory: `data_explore` without `external_id` / `external_ids` returns empty frames with no error — an empty frame means the ID was missing, not that the asset has no data ([references/tools-and-execution.md](references/tools-and-execution.md) "Reading actual data").
 
@@ -123,7 +125,7 @@ A round is a set of calls with no dependency on each other — issue them togeth
 | **TRUST_ASSESSMENT** | "leadership", "present to", "rely on this data", "fit for use", "production-ready" | Dataset-level trustworthiness |
 | **FRESHNESS** | "how current", "when was", "last refreshed", "stale", "up to date" | Specifically about time/recency |
 | **RELATIONSHIPS** | "connect", "join", "link", "relate", "between", "foreign key" | About connections between assets |
-| **IMPACT_ANALYSIS** | "what would break", "downstream", "if we change", "rename", "impact" | Forward-looking consequences |
+| **IMPACT_ANALYSIS** | "what would break", "downstream", "if we change", "rename", "impact", "shared", "used in other reports", "exposure", "who consumes" | Forward-looking consequences or downstream use |
 | **PROVENANCE** | "how is it built", "what feeds", "derived", "source of", "comes from" | Backward-looking origins |
 | **ROOT_CAUSE** | "wrong", "incorrect", "explain why", "root cause", "mismatch" | References a problem/error |
 | **OWNERSHIP** | "who owns", "responsible", "steward", "contact", "approval" | About people/roles |
@@ -150,7 +152,7 @@ Typical call counts, not hard caps. Go over a range when the evidence needs it (
 
 Per-candidate and per-field strategies scale with the number of candidates or fields.
 
-BROAD_DISCOVERY: 3–5 (up to 10 on first-turn fitness, campaign or period-scoped prompts) | AUTHORITY_COMPARE: 1–2 | FIELD_MEANING: 2–4 | FIELD_RELIABILITY: 1–2 | TRUST_ASSESSMENT: 1–2 | FRESHNESS: 0–1 | RELATIONSHIPS: 1–2 | IMPACT_ANALYSIS: 2–4 | PROVENANCE: 2–3 | ROOT_CAUSE: 0–2 | OWNERSHIP: 1 | SENSITIVITY: 1–3 | POLICY: 1–2 | SAFE_USAGE: 0–2 | COMPLIANCE_FLAG: 0–1
+BROAD_DISCOVERY: 3–5 (up to 10 on first-turn fitness, campaign or period-scoped prompts) | AUTHORITY_COMPARE: 1–2 | FIELD_MEANING: 2–4 | FIELD_RELIABILITY: 1–2 | TRUST_ASSESSMENT: 1–2 | FRESHNESS: 0–1 | RELATIONSHIPS: 1–2 | IMPACT_ANALYSIS: 3–6 | PROVENANCE: 2–4 | ROOT_CAUSE: 0–2 with prior state, 6–10 cold start (first turn, no asset established; ≤6 field-meaning calls in one round) | OWNERSHIP: 1 | SENSITIVITY: 1–3 | POLICY: 1–2 | SAFE_USAGE: 0–2 | COMPLIANCE_FLAG: 0–1
 
 ### Strategy summaries
 
@@ -164,10 +166,10 @@ Worked BROAD_DISCOVERY example (wasteful vs corrected path): [references/strateg
 | FIELD_RELIABILITY | AMBIGUOUS / MEANING_MISMATCH / RELIABLE / UNDOCUMENTED. Never soften non-RELIABLE. |
 | TRUST_ASSESSMENT | Score 0–10: ≥8 Production-ready (requires certified), ≥5 Sound with gaps, ≥3 Use with caution, <3 Not ready |
 | FRESHNESS | Flag if derived older than source |
-| RELATIONSHIPS | FK/PK = declared. RelatedTo = inferred. Neighborhood carries no lineage; use `get_asset_lineage` only if it is in the tool list AND the question asks about upstream/downstream. Never claim "no link" from a partial page. |
-| IMPACT_ANALYSIS | FK = enforced, RelatedTo = inferred, name-only = possible |
-| PROVENANCE | Neighborhood excludes DataFlow. Use `get_asset_lineage` if it is in the tool list; otherwise search feeders by name. |
-| ROOT_CAUSE | Causal chain from state; max 2 calls if gaps. Label as hypothesis |
+| RELATIONSHIPS | FK/PK = declared. RelatedTo = inferred. Neighborhood carries no lineage; add `get_asset_lineage` only when the question also asks about upstream/downstream. Never claim "no link" from a partial page. |
+| IMPACT_ANALYSIS | Anchor on governed assets. Run lineage (downstream) AND `[hierarchy, neighborhood]` together; empty lineage → keep the FK and name-search evidence. DataFlow = captured · FK = declared · RelatedTo = inferred · name-only = possible |
+| PROVENANCE | Lineage (upstream) first when available; empty or unavailable → declared keys + feeder search by name. State source system + full path. |
+| ROOT_CAUSE | With prior state: causal chain, max 2 calls. Cold start: anchor on the domain's assets, sweep field meaning (and a derived figure's inputs), trace lineage/keys. Label as hypothesis — never decline for lack of a named asset |
 | OWNERSHIP | No owner in stakeholdership → flag gap, suggest checking schema/resource level |
 | SENSITIVITY | HIDDEN_SENSITIVITY: REGION→Religion. UNCLASSIFIED gap if empty. |
 | POLICY | Never invent policy. "implied by classification" vs "stated in policy" |
