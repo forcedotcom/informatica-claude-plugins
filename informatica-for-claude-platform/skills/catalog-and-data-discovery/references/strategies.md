@@ -185,6 +185,8 @@ Covers "what would break / what is affected", "is this shared downstream / used 
 1. **⟦ROUND — independent calls, issue together⟧** `get_asset_details(segments=[hierarchy, neighborhood, selfAttributes])` AND, when `get_asset_lineage` is in the tool list, `get_asset_lineage(direction=upstream, depth=3)`.
 2. Read: lineage `inbound` hops → captured upstream sources and the mapping tasks that load them; FK/PK → source tables; RelatedTo → upstream candidates; `sourceStatementText` → SQL; description text naming a source ("derived from RETAIL_ORDERS").
 3. **Always state where the asset lives:** source system (resource) name and full path (resource / database / schema / table), plus `origin`. "Where does it come from" with no lineage is still answered by its catalogued source identity.
+   - **Lead with it.** The verdict states the origin as catalogued, e.g. "It comes from the Snowflake source <resource name>, RETAIL_CPG / PUBLIC (certified)". Empty lineage is then a secondary gap: "no upstream data flow is captured beyond this source". Never headline "origin not recorded", "origin unknown" or "cannot say where it came from" when the source identity is catalogued — that is an origin answer.
+   - Anchor on the certified asset the question is about. Same-name copies in other sources are noted as copies (not proven feeders); do not turn the answer into an inventory of every unrelated table of that kind.
 4. **Feeder search (when lineage is empty or no lineage tool is available — neighborhood excludes DataFlow, see [tools-and-execution.md](tools-and-execution.md) "Lineage"):** do NOT stop at "not documented." Actively `search_assets` for candidate upstream feeders by name — the FK-referenced source tables, and any staging / aggregate / job asset whose name echoes the fact (e.g. `*sales*`, `*aggregate*`, `orders*`, mapping/mapplet names). Then `get_asset_details(segments=[selfAttributes])` on the best match to read its build logic/SQL. Label these as inferred.
 5. Only if no feeder is discoverable by name: "derivation not documented in the catalog — confirm with steward"
 
@@ -254,6 +256,10 @@ Primarily synthesis from conversation state. Only call tools if field analysis i
    - RTBF → "Exclude anyone who has asked to be forgotten before outreach" (filter: `WHERE RTBF IS NULL OR RTBF = FALSE`)
    - Consent → "Only contact people who have given consent" (filter: `WHERE CONSENT = TRUE`)
    - None found → "No compliance flags — escalate before campaign" (NO_COMPLIANCE_FLAG gap)
+4. **Data-subject-rights questions** ("which fields relate to the right to be forgotten / access / rectification / portability"): the answer has two parts, both required.
+   - **Rights-control fields:** the flags found in step 1 (RTBF, consent, opt-out…), with their gating rule.
+   - **Rights-subject fields:** every personal-data field (SENSITIVITY step 3: name, email, phone, DOB, SSN, address, gender, race… plus any HIDDEN_SENSITIVITY field). These are the data the rights apply to — what must be erased, exported, corrected or disclosed on request — so list them by name as rights-relevant, not only as "records to delete".
+   Never answer that the flag is the "only" rights-related field.
 
 ---
 

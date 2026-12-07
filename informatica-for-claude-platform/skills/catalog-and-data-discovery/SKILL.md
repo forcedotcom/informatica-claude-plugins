@@ -48,7 +48,7 @@ Do not issue any tool calls until these conditions are met:
 9. NEVER soften an AMBIGUOUS or UNDOCUMENTED verdict with reassurance like "but you can probably rely on it" or "Yes as the [X]." The verdict IS the answer — do not undermine it.
 10. A description matching the column name does NOT substitute for a glossary term. Description = documentation (may be informal/unreviewed). Glossary term = steward-curated governed meaning. They are different trust levels. No glossary term = UNDOCUMENTED regardless of how clear the description appears.
 11. NEVER conclude absence ("no link", "none exist", "not in the catalog") from a page smaller than `total_matches` — page further, or say "not found in the first N of M."
-12. An empty `get_asset_lineage` result (`"assets": {}`) means "no lineage captured for this asset", NOT "no upstream/downstream exists". Lineage is scanned per source, so many sources have none. Never answer "not shared", "nothing downstream" or "origin unknown" from empty lineage alone — run the fallback (declared keys + name search, §6 IMPACT_ANALYSIS / PROVENANCE) and report the missing lineage as a gap.
+12. An empty `get_asset_lineage` result (`"assets": {}`) means "no lineage captured for this asset", NOT "no upstream/downstream exists". Lineage is scanned per source, so many sources have none. Never answer "not shared", "nothing downstream" or "origin unknown" from empty lineage alone — run the fallback (declared keys + name search, §6 IMPACT_ANALYSIS / PROVENANCE) and report the missing lineage as a gap. For "where did it come from / where does it originate", the catalogued source system + full path IS the origin answer: state it as the origin ("it originates in the Snowflake source X, DB / schema"), then add "no upstream data flow is captured beyond that source" as a gap. Never say the catalog "cannot tell where it came from" or that the origin is "not recorded / not catalogued" when the source identity is known.
 
 ---
 
@@ -168,13 +168,13 @@ Worked BROAD_DISCOVERY example (wasteful vs corrected path): [references/strateg
 | FRESHNESS | Flag if derived older than source |
 | RELATIONSHIPS | FK/PK = declared. RelatedTo = inferred. Neighborhood carries no lineage; add `get_asset_lineage` only when the question also asks about upstream/downstream. Never claim "no link" from a partial page. |
 | IMPACT_ANALYSIS | Anchor on governed assets. Run lineage (downstream) AND `[hierarchy, neighborhood]` together; empty lineage → keep the FK and name-search evidence. DataFlow = captured · FK = declared · RelatedTo = inferred · name-only = possible |
-| PROVENANCE | Lineage (upstream) first when available; empty or unavailable → declared keys + feeder search by name. State source system + full path. |
+| PROVENANCE | Lineage (upstream) first when available; empty or unavailable → declared keys + feeder search by name. Lead with the catalogued source system + full path as the origin; missing lineage is a secondary gap, never "origin not recorded". |
 | ROOT_CAUSE | With prior state: causal chain, max 2 calls. Cold start: anchor on the domain's assets, sweep field meaning (and a derived figure's inputs), trace lineage/keys. Label as hypothesis — never decline for lack of a named asset |
 | OWNERSHIP | No owner in stakeholdership → flag gap, suggest checking schema/resource level |
 | SENSITIVITY | HIDDEN_SENSITIVITY: REGION→Religion. UNCLASSIFIED gap if empty. |
 | POLICY | Never invent policy. "implied by classification" vs "stated in policy" |
 | SAFE_USAGE | FORBIDDEN / CAUTION / PERMISSIBLE. Restate policy gate + approval owner. Data-Q&A: hand off or deliver recipe. |
-| COMPLIANCE_FLAG | Scan hierarchy for RTBF/consent/opt-out. None → NO_COMPLIANCE_FLAG gap → escalate before campaign |
+| COMPLIANCE_FLAG | Scan hierarchy for RTBF/consent/opt-out. None → NO_COMPLIANCE_FLAG gap → escalate before campaign. Rights questions: list the flags AND every personal-data field as rights-relevant |
 
 ---
 
