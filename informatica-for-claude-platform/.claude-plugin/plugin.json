@@ -1,7 +1,7 @@
 {
   "name": "informatica-for-claude-platform",
-  "version": "1.0.0",
-  "description": "Informatica plugin for Claude Platform (Claude Code & Claude CoWork) — governed catalog discovery, data Q&A, powered by Informatica's Data catalog and Governance to understand and evaluate enterprise data assets without bypassing governance. Discover, Explore, Enrich, Govern and Manage Data Assets across the entire enterprise estate through natural language",
+  "version": "1.1.0",
+  "description": "Informatica plugin for Claude Platform (Claude Code & Claude CoWork). Governed catalog discovery over Informatica CDGC: find data assets and assess trust, sensitivity, policy, and safe use without bypassing governance. Also an AI-ready data intelligence scorecard that scores catalog readiness and pipeline uptime to show whether governed data is trustworthy enough for RAG and agents.",
   "author": {
     "name": "informatica"
   }

@@ -7,6 +7,10 @@
     "informatica-data-exploration": {
       "type": "http",
       "url": ""
+    },
+    "informatica-job-monitoring": {
+      "type": "http",
+      "url": ""
     }
   }
 }

@@ -1,0 +1,1060 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AI-Ready Data Intelligence</title>
+  <style>
+    :root {
+      --brand-1:#003C71; --brand-2:#F26522; --brand-3:#00568c;
+      --ink:#1a1a1a; --muted:#6b7280;
+      --paper:#ffffff; --card:#f6f8fb; --page:#eef2f7;
+      --ok:#16a34a; --warn:#eab308; --bad:#dc2626;
+      --shadow: 0 12px 32px rgba(0,60,113,.10);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0}
+    body{font-family:'Inter','Segoe UI',system-ui,sans-serif;color:var(--ink);background:var(--page);line-height:1.5}
+    header.hero{
+      background:linear-gradient(135deg,var(--brand-1) 0%,var(--brand-3) 55%,var(--brand-2) 100%);
+      color:#fff;padding:44px 56px 96px;
+    }
+    header .brand-logo{display:inline-block;background:#fff;border-radius:10px;padding:8px 14px;margin-bottom:18px;line-height:0;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+    header .brand-logo img{height:40px;width:auto;display:block}
+    header .kicker{font-size:12px;letter-spacing:.24em;text-transform:uppercase;opacity:.85}
+    header h1{margin:8px 0 6px;font-size:34px;font-weight:700;letter-spacing:-.01em}
+    header .sub{opacity:.9;font-size:15px}
+    header .badges{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}
+    header .badges span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);padding:5px 12px;border-radius:999px;font-size:12px}
+    main{max-width:1200px;margin:-60px auto 60px;padding:0 24px;position:relative;z-index:2}
+    .headline{display:grid;grid-template-columns:280px 1fr;gap:24px;background:var(--paper);border-radius:18px;box-shadow:var(--shadow);padding:28px}
+    .score-badge{text-align:center;padding:20px 12px;border-radius:14px;background:var(--card);border:1px solid rgba(0,60,113,.08)}
+    .score-badge .value{font-size:80px;font-weight:800;color:var(--bad);line-height:.95}
+    .score-badge .out-of{font-size:14px;color:var(--muted);margin-top:-4px}
+    .score-badge .level{margin-top:10px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+    .score-badge .level b{color:var(--brand-1);font-size:16px;letter-spacing:.02em;display:block;margin-top:2px}
+    .facts h2{margin:0 0 10px;font-size:22px;color:var(--brand-1)}
+    .facts .row{display:grid;grid-template-columns:190px 1fr;padding:8px 0;border-bottom:1px dashed #e5e7eb;font-size:14px}
+    .facts .row:last-child{border-bottom:0}
+    .facts .k{color:var(--muted);text-transform:uppercase;font-size:11px;letter-spacing:.09em;padding-top:2px}
+    .facts .v{color:var(--ink)}
+    .facts .weak{color:var(--bad);font-weight:600}
+    .facts .v ul,.meta-estate{margin:0;padding-left:18px}
+    .facts .v li,.meta-estate li{margin:2px 0}
+    .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}
+    .kpi{background:var(--paper);border-radius:12px;padding:14px 16px;box-shadow:0 3px 10px rgba(0,60,113,.05)}
+    .kpi .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+    .kpi .v{font-size:22px;font-weight:700;color:var(--brand-1);margin-top:4px}
+    .kpi .foot{font-size:12px;color:var(--muted);margin-top:2px}
+    section.card{background:var(--paper);border-radius:14px;padding:26px;margin-top:20px;box-shadow:0 4px 14px rgba(0,60,113,.05)}
+    section.card h3{margin:0 0 4px;color:var(--brand-1);font-size:20px}
+    section.card p.lead{color:var(--muted);font-size:14px;margin:0 0 18px}
+    table{width:100%;border-collapse:collapse}
+    th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #eef2f7;font-size:14px;vertical-align:top}
+    th{color:var(--muted);text-transform:uppercase;font-size:11px;letter-spacing:.08em;font-weight:600}
+    .bar-row{display:grid;grid-template-columns:220px 1fr 140px;gap:14px;align-items:center;padding:10px 0}
+    .bar-row .name{font-weight:600;font-size:14px}
+    .bar-row .name .why{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+    .bar-track{position:relative;background:#eef2f7;border-radius:999px;height:16px;overflow:hidden}
+    .bar-fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,#dc2626 0%,#f59e0b 55%,#16a34a 100%)}
+    .bar-target{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--brand-1)}
+    .bar-val{font-size:13px;font-weight:600;color:var(--ink)}
+    .bar-val .tgt{color:var(--muted);font-weight:400;margin-left:4px}
+    .weakest-callout{margin-top:14px;padding:12px 14px;background:#fef2f2;border-left:4px solid var(--bad);border-radius:8px;color:#7f1d1d;font-size:13px}
+    .ladder{display:flex;gap:4px;width:130px}
+    .ladder .step{flex:1;height:14px;background:#eef2f7;border-radius:3px;position:relative}
+    .ladder .step.filled{background:var(--brand-2)}
+    .ladder .step.target-mark{outline:2px solid var(--brand-1);outline-offset:1px}
+    .measure-row{display:grid;grid-template-columns:200px 130px 1fr 100px;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid #eef2f7}
+    .measure-row:last-child{border-bottom:0}
+    .measure-row .m{font-weight:600;font-size:14px}
+    .measure-row .m .factor{display:block;font-weight:400;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+    .measure-row .explain{font-size:13px;color:#374151}
+    .measure-row .val{font-size:13px;font-weight:600;text-align:right}
+    .rec{display:grid;grid-template-columns:44px 1fr 130px;gap:16px;padding:16px 0;border-bottom:1px solid #eef2f7}
+    .rec:last-child{border-bottom:0}
+    .rec .rank{font-size:28px;font-weight:800;color:var(--brand-2);line-height:1}
+    .rec h4{margin:0 0 4px;font-size:15px;color:var(--brand-1)}
+    .rec .move{font-size:13px;color:var(--muted);margin:0 0 6px}
+    .rec p{margin:2px 0;font-size:13px;color:#374151}
+    .rec .cap{color:var(--muted);font-size:12px}
+    .rec .lift{background:var(--card);border-radius:10px;padding:10px 12px;text-align:center}
+    .rec .lift .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+    .rec .lift .v{font-size:22px;font-weight:700;color:var(--ok)}
+    .expl-box{background:var(--card);border:1px dashed #d1d5db;border-radius:10px;padding:14px 16px;margin-top:10px;font-size:13px;color:#374151}
+    .expl-box b{color:var(--brand-1)}
+    .method{display:grid;grid-template-columns:1.15fr 1fr .9fr;gap:16px;align-items:stretch}
+    .method .box{background:var(--card);border-radius:10px;padding:14px 16px}
+    .method .box h4{margin:0 0 8px;color:var(--brand-1);font-size:14px}
+    .method .box p{margin:0;font-size:13px;color:#374151}
+    .method .box ul{margin:0;padding-left:18px}
+    .method .box li{margin:4px 0;font-size:13px;color:#374151}
+    .method .box.wide{grid-column:1 / -1}
+    .wblock + .wblock{margin-top:14px}
+    .wlabel{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+    .wgrid{display:grid;gap:10px}
+    .wgrid.three{grid-template-columns:repeat(3,1fr)}
+    .wgrid.four{grid-template-columns:repeat(4,1fr)}
+    .wfactor{background:#fff;border-radius:8px;padding:10px 12px}
+    .wfactor h5{margin:0 0 6px;font-size:13px;color:var(--brand-1);font-weight:650}
+    .wline{display:flex;justify-content:space-between;gap:12px;align-items:baseline;font-size:12.5px;color:#374151;padding:4px 0;border-top:1px solid #eef2f7}
+    .wline:first-of-type{border-top:0;padding-top:0}
+    .wline b{font-weight:650;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+    footer{text-align:center;color:var(--muted);padding:36px 20px 60px;font-size:12px}
+    .pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:600;letter-spacing:.03em}
+    .pill.bad{background:#fee2e2;color:#b91c1c}
+    .pill.warn{background:#fef3c7;color:#92400e}
+    .pill.ok{background:#dcfce7;color:#166534}
+    .pill.muted{background:#f3f4f6;color:#4b5563}
+    .hall{display:grid;grid-template-columns:260px 1fr;gap:16px;padding:14px 0;border-bottom:1px solid #eef2f7}
+    .hall:last-child{border-bottom:0}
+    .hall .m-head h4{margin:0;color:var(--brand-1);font-size:14px}
+    .hall .m-head .metric{font-size:12px;color:var(--muted);margin-top:2px}
+    .hall .m-head .value{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:6px;background:#fee2e2;color:#b91c1c;font-size:12px;font-weight:700}
+    .hall .m-head .value.ok{background:#dcfce7;color:#166534}
+    .hall .m-head .value.warn{background:#fef3c7;color:#92400e}
+    .hall .m-head .value.muted{background:#f3f4f6;color:#4b5563}
+    .hall .scenario{font-size:13px;color:#374151}
+    .hall .scenario .prompt{color:var(--muted);font-style:italic}
+    .hall .scenario .ask{font-style:normal;font-weight:600;color:var(--brand-1)}
+    .sf-cta{margin:28px 0 16px;padding:22px 28px;border-radius:14px;
+            background:linear-gradient(135deg,#eef7ff 0%,#e0f2fe 100%);
+            border:1px solid #bae6fd;color:#0c4a6e;font-size:14px;line-height:1.65}
+    .sf-cta .lead{color:#00A1E0;font-weight:700;font-size:15px;display:block;margin-bottom:6px}
+    .sf-cta .body{color:#0c4a6e}
+    .sf-cta .fine{margin-top:10px;font-size:12px;color:var(--muted)}
+    .hall .scenario .agent{padding:8px 12px;background:#fff7ed;border-left:3px solid var(--brand-2);border-radius:6px;margin:6px 0}
+    .hall .scenario .reality{padding:8px 12px;background:#f0fdf4;border-left:3px solid var(--ok);border-radius:6px;margin:6px 0}
+    .hall .scenario .why{color:var(--bad);font-weight:600;font-size:12px}
+    .inputs{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+    .ichip{background:var(--card);border-radius:10px;padding:12px 14px;min-width:140px}
+    .ichip .iv{font-size:18px;font-weight:700;color:var(--brand-1)}
+    .ichip .il{font-size:12px;color:var(--ink);margin-top:2px}
+    .ichip .inote{font-size:11px;color:var(--muted);margin-top:2px}
+    .skipped .bar-track{opacity:.45}
+    .ladder-key{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0 0 16px;padding:12px 14px;background:var(--card);border-radius:10px}
+    .ladder-key .item{font-size:12px;color:#374151}
+    .ladder-key .item b{color:var(--brand-1)}
+    @media (max-width:900px){
+      header.hero{padding:28px 20px 72px}
+      .headline{grid-template-columns:1fr}
+      .kpi-grid{grid-template-columns:repeat(2,1fr)}
+      .bar-row{grid-template-columns:1fr}
+      .measure-row{grid-template-columns:1fr}
+      .rec{grid-template-columns:1fr}
+      .method{grid-template-columns:1fr}
+      .wgrid.three,.wgrid.four{grid-template-columns:1fr 1fr}
+      .hall{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+<header class="hero">
+  <div class="brand-logo"><img alt="Informatica from Salesforce" src="data:image/png;base64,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"></div>
+  <div class="kicker" id="hero-kicker">AI-Ready Data Intelligence</div>
+  <h1 id="hero-title">AI-Ready Data Intelligence</h1>
+  <div class="sub" id="hero-sub"></div>
+  <div class="badges" id="hero-badges"></div>
+</header>
+
+<main>
+  <div class="headline">
+    <div class="score-badge">
+      <div class="value" id="score-value">—</div>
+      <div class="out-of">/ 100</div>
+      <div class="level">Maturity <b id="score-maturity">—</b></div>
+    </div>
+    <div class="facts">
+      <h2>One number. One weakest link. Five moves.</h2>
+      <div id="facts-rows"></div>
+    </div>
+  </div>
+
+  <div class="kpi-grid" id="kpi-grid"></div>
+
+  <section class="card">
+    <h3>Assessment Inputs &amp; Scoring Basis</h3>
+    <p class="lead">All report scores are derived deterministically from underlying catalog artefacts and defined formulas—with zero black-box logic.</p>
+    <div class="method" id="method-boxes"></div>
+  </section>
+
+  <section class="card">
+    <h3>Factor Heatmap: Current Score vs. Target</h3>
+    <p class="lead" id="factor-lead">Scores are displayed as horizontal bars relative to the navy target line. Per weakest-link scoring rules, the lowest factor score sets the overall headline score.</p>
+    <div id="factor-bars"></div>
+    <div class="weakest-callout" id="weakest-callout"></div>
+  </section>
+
+  <section class="card">
+    <h3>Measure heatmap — 13 Measures on the 5-level ladder</h3>
+    <p class="lead" id="measure-lead">Filled squares = your current level. The outlined square = the target. Distance between them is the gap this assessment is helping you close.</p>
+    <div class="ladder-key" id="ladder-key"></div>
+    <div id="measure-heatmap"></div>
+  </section>
+
+  <section class="card">
+    <h3>Measurement Explainability &amp; Formulas</h3>
+    <p class="lead">Complete transparency into all thirteen measures, showing the precise inputs and formulas used for computation.</p>
+    <table>
+      <thead><tr><th style="width:220px">Measure</th><th style="width:180px">Value</th><th>Formula &amp; inputs</th></tr></thead>
+      <tbody id="explain-body"></tbody>
+    </table>
+  </section>
+
+  <section class="card" id="scenario-section" hidden>
+    <h3 id="scenario-title">Where the agent would hallucinate today</h3>
+    <p class="lead" id="scenario-lead">For each low-scoring measure, show a concrete failure that this catalog’s evidence supports.</p>
+    <div id="scenarios"></div>
+    <div class="expl-box"><b>How to use this section in the boardroom:</b> pair each scenario with the recommended remediation in the next section. Closing the top moves removes the highest-blast-radius failures first.</div>
+  </section>
+
+  <section class="card" id="actions-section" hidden>
+    <h3>Top 5 opportunities — ranked by gap × use-case weight</h3>
+    <p class="lead">Five moves that lift your ceiling most. Each is tied to a specific Informatica capability and a business outcome.</p>
+    <div id="actions"></div>
+    <div class="expl-box" id="actions-note" hidden></div>
+  </section>
+
+  <section class="card" id="projection-section">
+    <h3 id="projection-title">Projected score movement after applying the top moves</h3>
+    <table>
+      <thead><tr><th>Metric</th><th>Current</th><th id="projection-after">After top moves</th><th>Delta</th></tr></thead>
+      <tbody id="projection-body"></tbody>
+    </table>
+    <p class="lead" id="projection-note" style="margin-top:10px"></p>
+  </section>
+
+  <section class="card" id="followon-section" hidden>
+    <h3 id="followon-title">Follow-on moves after the top moves</h3>
+    <p class="lead">After closing the ranked moves and shifting the weakest link, these are the natural follow-ons.</p>
+    <ul id="followon-list"></ul>
+  </section>
+
+  <section class="card">
+    <h3>Report metadata</h3>
+    <table>
+      <tbody id="meta-body"></tbody>
+    </table>
+  </section>
+  <div class="sf-cta">
+    <span class="lead">Ready to take this further?</span>
+    <div class="body">Reach out to your <b>Salesforce Account Team</b> for a deep-dive analysis, a hands-on remediation plan, and a full rollout of these recommendations across your entire data landscape — not just the objects in this run.</div>
+    <div class="fine">AI-Ready Data Intelligence · Every score in this report is traceable to a specific catalog artefact or a user-attested input.</div>
+  </div>
+</main>
+
+<footer id="report-footer">
+  Informatica CDGC · AI-Ready Data Intelligence · Weakest-link scoring across 7 factors and 13 measures.<br>
+  Produced by the ai-ready-data-intelligence plugin.
+</footer>
+
+<script id="report-data" type="application/json">
+{
+  "meta": {
+    "title": "AI-Ready Data Intelligence",
+    "useCase": "REPLACE — use case under assessment",
+    "scope": "REPLACE — scope statement",
+    "mode": "Connected (CDGC)",
+    "generatedAt": "1970-01-01T00:00:00Z",
+    "collectedAt": "1970-01-01T00:00:00Z"
+  },
+  "overall": {
+    "status": "Unverified",
+    "drivingMeasure": "—",
+    "note": "Placeholder data — replace the JSON in this script block."
+  },
+  "measures": []
+}
+</script>
+
+<script>
+(function(){
+  var node = document.getElementById('report-data');
+  var data;
+  try { data = JSON.parse(node.textContent); }
+  catch (err) {
+    document.body.innerHTML = '<pre style="padding:28px;font:13px ui-monospace,monospace">Report data is not valid JSON: ' +
+      String(err.message) + '</pre>';
+    return;
+  }
+
+  var LADDER = [
+    { level: 1, name: 'Absent', points: 0, band: '< 20%' },
+    { level: 2, name: 'Ad hoc', points: 25, band: '20–39%' },
+    { level: 3, name: 'Defined', points: 50, band: '40–59%' },
+    { level: 4, name: 'Managed', points: 75, band: '60–79%' },
+    { level: 5, name: 'Optimized', points: 100, band: '80–100%' }
+  ];
+  var FACTORS = [
+    { id: 'discoverability', name: 'Discoverability', why: 'Can the agent find the right data?', target: 85, scored: true },
+    { id: 'quality', name: 'Quality', why: 'Is the data complete and correct?', target: 85, scored: true },
+    { id: 'grounded', name: 'Grounded', why: 'Does it understand meaning?', target: 85, scored: true },
+    { id: 'accessible', name: 'Accessible', why: 'At the right place and time?', target: 85, scored: true },
+    { id: 'governed', name: 'Governed', why: 'Is access governed & PII protected?', target: 85, scored: true },
+    { id: 'provable-trust', name: 'Provable / Trust', why: 'Can you defend the answer?', target: 86, scored: true },
+    { id: 'observability', name: 'Observability', why: 'Will it stay right unattended?', target: 90, scored: true }
+  ];
+  var FACTOR_OF = {
+    'catalog-coverage': 'discoverability',
+    'unstructured-index': 'discoverability',
+    'metadata-completeness': 'discoverability',
+    'data-quality-score': 'quality',
+    'glossary-coverage': 'grounded',
+    'semantic-grounding': 'grounded',
+    'policy-coverage': 'governed',
+    'classification-measure': 'governed',
+    'classification': 'governed',
+    'process-coverage': 'governed',
+    'lineage-coverage': 'provable-trust',
+    'eval-coverage': 'provable-trust',
+    'catalog-freshness-sla': 'observability',
+    'pipeline-uptime': 'accessible'
+  };
+  var MEASURE_ORDER = [
+    'catalog-coverage', 'unstructured-index', 'metadata-completeness',
+    'data-quality-score',
+    'glossary-coverage', 'semantic-grounding',
+    'pipeline-uptime',
+    'policy-coverage', 'classification-measure', 'process-coverage',
+    'lineage-coverage', 'eval-coverage',
+    'catalog-freshness-sla'
+  ];
+
+  var meta = data.meta || {};
+  var overall = data.overall || {};
+  var measures = data.measures || [];
+  var targets = data.factorTargets || {};
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function(c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function logFileHref(path) {
+    var p = String(path || '').trim();
+    if (!p) return '';
+    if (/^(https?|file):/i.test(p)) return p;
+    var name = p.replace(/\\/g, '/').split('/').filter(Boolean).pop();
+    return name ? encodeURI(name) : '';
+  }
+  function val(m) {
+    var v = m && m.value;
+    return (typeof v === 'number' && isFinite(v)) ? Math.max(0, Math.min(100, v)) : null;
+  }
+  function decimals(v) {
+    if (v === null) return 0;
+    if (v > 0 && v < 0.1) return 4;
+    return Math.round(v) === v ? 0 : 2;
+  }
+  function fmtPct(v) {
+    if (v === null) return 'Unverified';
+    return v.toFixed(decimals(v)) + '%';
+  }
+  function fmtInt(n) {
+    if (n == null || n === '') return '—';
+    var x = Number(n);
+    if (!isFinite(x)) return esc(n);
+    return x.toLocaleString('en-US');
+  }
+  function fmtDate(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso == null ? '' : iso);
+    return d.toISOString().replace('T', ' ').replace(/\.\d+Z$/, ' UTC');
+  }
+  function levelOf(v) {
+    if (v === null) return null;
+    if (v < 20) return 1;
+    if (v < 40) return 2;
+    if (v < 60) return 3;
+    if (v < 80) return 4;
+    return 5;
+  }
+  function ladderByLevel(level) {
+    return LADDER[level - 1] || null;
+  }
+  function pointsOf(level) {
+    var row = ladderByLevel(level);
+    return row ? row.points : null;
+  }
+  function targetLevelOf(target) {
+    if (target >= 100) return 5;
+    if (target >= 75) return 4;
+    if (target >= 50) return 3;
+    if (target >= 25) return 2;
+    return 1;
+  }
+  function factorOf(m) {
+    return m.factorId || FACTOR_OF[m.id] || null;
+  }
+  function factorName(id) {
+    for (var i = 0; i < FACTORS.length; i++) if (FACTORS[i].id === id) return FACTORS[i].name;
+    return id;
+  }
+  function colorForPoints(p) {
+    if (p == null) return '#6b7280';
+    if (p < 50) return 'var(--bad)';
+    if (p < 75) return 'var(--warn)';
+    return 'var(--ok)';
+  }
+  function pillForGap(level, targetLevel, unverified) {
+    if (unverified) return '<span class="pill muted">unverified</span>';
+    if (level == null) return '<span class="pill muted">unverified</span>';
+    var gap = targetLevel - level;
+    if (gap <= 0) return '<span class="pill ok">On Target</span>';
+    if (gap === 1) return '<span class="pill warn">Gap –1</span>';
+    return '<span class="pill bad">Gap –' + gap + '</span>';
+  }
+  function maturityName(points) {
+    if (points == null) return 'Unverified';
+    var best = LADDER[0];
+    for (var i = 0; i < LADDER.length; i++) {
+      if (points >= LADDER[i].points) best = LADDER[i];
+    }
+    var next = LADDER[best.level] || null;
+    if (next && points > best.points && points < next.points) return best.name + ' → ' + next.name;
+    return best.name;
+  }
+  function byId(id) {
+    for (var i = 0; i < measures.length; i++) if (measures[i].id === id) return measures[i];
+    return null;
+  }
+  function weightOf(m) {
+    var w = m && m.weight;
+    return (typeof w === 'number' && isFinite(w)) ? w : null;
+  }
+
+  var byFactor = {};
+  FACTORS.forEach(function(f) { byFactor[f.id] = []; });
+  measures.forEach(function(m) {
+    if (m && m.id === 'golden-record-match-rate') return;
+    var fid = factorOf(m);
+    if (fid && byFactor[fid]) byFactor[fid].push(m);
+  });
+
+  var factorScores = FACTORS.map(function(f) {
+    var target = typeof targets[f.id] === 'number' ? targets[f.id] : f.target;
+    if (!f.scored) {
+      return { factor: f, score: null, skipped: true, target: target, weakest: null };
+    }
+    function attestedPipeline(m) {
+      return m && m.id === 'pipeline-uptime' && String(m.valueLabel || '') === 'Customer-attested';
+    }
+    function meanOf(rows) {
+      if (!rows.length) return null;
+      var useWeights = rows.every(function(row) { return row.w != null; });
+      var wsum = useWeights ? rows.reduce(function(a, row) { return a + row.w; }, 0) : 0;
+      if (useWeights && wsum > 0) {
+        return Math.round(rows.reduce(function(a, row) { return a + row.p * row.w; }, 0) / wsum);
+      }
+      return Math.round(rows.reduce(function(a, row) { return a + row.p; }, 0) / rows.length);
+    }
+    var displayRows = [];
+    var headlineRows = [];
+    var weakest = null;
+    var attestedOnly = false;
+    (byFactor[f.id] || []).forEach(function(m) {
+      var v = val(m);
+      var lv = levelOf(v);
+      var p = pointsOf(lv);
+      if (p == null) return;
+      var row = { p: p, w: weightOf(m) };
+      displayRows.push(row);
+      if (!attestedPipeline(m)) headlineRows.push(row);
+      if (weakest === null || p < weakest.points) weakest = { measure: m, points: p, value: v };
+    });
+    attestedOnly = displayRows.length > 0 && headlineRows.length === 0;
+    return {
+      factor: f,
+      score: meanOf(displayRows),
+      headlineScore: meanOf(headlineRows),
+      attestedExcluded: attestedOnly,
+      skipped: false,
+      target: target,
+      weakest: weakest,
+      counted: headlineRows.length
+    };
+  });
+
+  var scored = factorScores.filter(function(x) { return !x.skipped && x.headlineScore != null; });
+  var headline = scored.length ? Math.min.apply(null, scored.map(function(x) { return x.headlineScore; })) : null;
+  var weakestFactor = null;
+  scored.forEach(function(x) {
+    if (weakestFactor === null || x.headlineScore < weakestFactor.headlineScore) weakestFactor = x;
+  });
+
+  var driving = overall.drivingMeasure || (weakestFactor && weakestFactor.weakest && weakestFactor.weakest.measure.name) || '—';
+  var drivingMeasure = null;
+  measures.forEach(function(m) {
+    if (m.name === overall.drivingMeasure || m.id === overall.drivingMeasure) drivingMeasure = m;
+  });
+  var drivingText = driving;
+  if (drivingMeasure) {
+    drivingText = drivingMeasure.name + ' (' + fmtPct(val(drivingMeasure)) + ')';
+    if (String(drivingMeasure.valueLabel || '') === 'Customer-attested') drivingText += ' (customer-attested)';
+  } else if (weakestFactor) {
+    drivingText = weakestFactor.factor.name + ' (' + weakestFactor.headlineScore + '/100)';
+  }
+
+  function scopeText() {
+    var fallback = 'Published catalog sources with more than one published asset, plus the IDMC catalog.';
+    var s = String(meta.scope || fallback);
+    s = s.replace(/\s*Golden-record match rate is not scored\.?/gi, '').trim();
+    return s || fallback;
+  }
+
+  function askPrefix(name) {
+    if (meta.askPrefix) return meta.askPrefix;
+    var u = String(name || '').toLowerCase();
+    if (u.indexOf('rag') > -1 || u.indexOf('knowledge') > -1) return 'User asks the Knowledge Assistant: ';
+    if (u.indexOf('analytics') > -1 || u.indexOf('copilot') > -1) return 'User asks the BI Copilot: ';
+    if (u.indexOf('autonomous') > -1 || u.indexOf('action agent') > -1) return 'The Action Agent is instructed: ';
+    if (u.indexOf('support') > -1 || u.indexOf('service') > -1) return 'Customer asks the Support Agent: ';
+    return 'If an agent is asked: ';
+  }
+
+  /* ---------- projection (computed here, never hand-written) ---------- */
+  function scoreFactors(over) {
+    var out = {};
+    FACTORS.forEach(function(f) {
+      var pts = [], wts = [];
+      (byFactor[f.id] || []).forEach(function(m) {
+        var v = (over && over[m.id] != null) ? over[m.id] : val(m);
+        var p = pointsOf(levelOf(v));
+        if (p != null) { pts.push(p); wts.push({ p: p, w: weightOf(m) }); }
+      });
+      var s = null;
+      if (pts.length && wts.every(function(r) { return r.w != null; })) {
+        var ws = wts.reduce(function(a, r) { return a + r.w; }, 0);
+        if (ws > 0) s = Math.round(wts.reduce(function(a, r) { return a + r.p * r.w; }, 0) / ws);
+      } else if (pts.length) {
+        s = Math.round(pts.reduce(function(a, b) { return a + b; }, 0) / pts.length);
+      }
+      out[f.id] = s;
+    });
+    return out;
+  }
+  function minScore(o) {
+    var v = FACTORS.map(function(f) { return o[f.id]; });
+    if (!v.length || v.some(function(x) { return x == null; })) return null;
+    return Math.min.apply(null, v);
+  }
+  var projSrc = data.projection || {};
+  var projRows = [];
+  var projNotes = [];
+  var projHeadline = '';
+  (function buildProjection() {
+    var over = {}, used = [];
+    (projSrc.targets || []).forEach(function(t) {
+      var m = byId(t.measureId);
+      var cur = m ? val(m) : null;
+      var nm = m ? m.name : String(t.measureId);
+      if (!m || cur === null) {
+        projRows.push({ metric: nm, current: m ? fmtPct(cur) : '—', after: 'Not deducible', delta: '—' });
+        projNotes.push(nm + ': the current value is not verified, so no movement can be projected.');
+      } else if (typeof t.target !== 'number' || !isFinite(t.target)) {
+        projRows.push({ metric: nm, current: fmtPct(cur), after: 'Not deducible', delta: '—' });
+        projNotes.push(nm + ': no numeric target was set' + (t.basis ? ' (' + t.basis + ')' : '') + '.');
+      } else if (t.target <= cur) {
+        projRows.push({ metric: nm, current: fmtPct(cur), after: 'Already at or above ' + t.target + '%', delta: '—' });
+      } else {
+        over[m.id] = t.target;
+        used.push(m);
+        var l0 = levelOf(cur), l1 = levelOf(t.target);
+        projRows.push({
+          metric: nm, current: fmtPct(cur),
+          after: '≥ ' + t.target + '% (target, not measured)',
+          delta: l1 > l0 ? ladderByLevel(l0).name + ' → ' + ladderByLevel(l1).name : 'same level'
+        });
+      }
+    });
+    (projSrc.undeducible || []).forEach(function(u) {
+      projRows.push({ metric: u.metric, current: u.current || '—', after: 'Not deducible', delta: '—' });
+      if (u.reason) projNotes.push(u.metric + ': ' + u.reason);
+    });
+    if (!used.length) {
+      projNotes.unshift('No move had a numeric target above its current value, so no score movement can be deduced for this run.');
+      return;
+    }
+    var before = scoreFactors(null), after = scoreFactors(over);
+    FACTORS.forEach(function(f) {
+      var b = before[f.id], a = after[f.id];
+      if (b != null && a != null && a !== b) {
+        projRows.push({ metric: f.name + ' factor score', current: b + ' / 100', after: a + ' / 100', delta: '+' + (a - b) });
+      }
+    });
+    var hb = minScore(before), ha = minScore(after);
+    if (hb == null || ha == null) {
+      projNotes.push('Headline: a factor has no verified measure, so the headline movement cannot be deduced.');
+      return;
+    }
+    projRows.unshift({ metric: 'Headline score (lowest factor)', current: hb + ' / 100 · ' + maturityName(hb), after: ha + ' / 100 · ' + maturityName(ha), delta: ha === hb ? '—' : '+' + (ha - hb) });
+    var floorAfter = null;
+    FACTORS.forEach(function(f) { if (after[f.id] === ha && floorAfter === null) floorAfter = f.name; });
+    projHeadline = 'Applying the top ' + used.length + ' move' + (used.length > 1 ? 's' : '') + ' at their stated targets lifts the headline from ' + hb + ' to ' + ha + ' (' + maturityName(ha) + '); the floor then becomes ' + floorAfter + '.';
+  })();
+
+  /* ---------- hero ---------- */
+  var title = meta.title || 'AI-Ready Data Intelligence';
+  var useCase = meta.useCase || 'Connected-mode CDGC';
+  document.title = title + (useCase ? ' — ' + useCase : '');
+  document.getElementById('hero-kicker').textContent = meta.kicker || 'AI-Ready Data Intelligence';
+  document.getElementById('hero-title').textContent = meta.heroTitle || (useCase + ' — Readiness Report');
+  var subBits = [];
+  if (meta.tenant) subBits.push('Tenant: ' + meta.tenant);
+  if (meta.runBy) subBits.push('Run by ' + meta.runBy);
+  if (!subBits.length && meta.generatedAt) subBits.push('Generated: ' + fmtDate(meta.generatedAt));
+  document.getElementById('hero-sub').textContent = subBits.join(' · ');
+  document.getElementById('factor-lead').textContent = 'Scores are displayed as horizontal bars relative to the navy target line for a ' + useCase + '. Per weakest-link scoring rules, the lowest factor score sets the overall headline score.';
+  document.getElementById('measure-lead').textContent = 'Filled squares = your current level. The outlined square = the target for a ' + useCase + '. Distance between them is the gap this assessment is helping you close.';
+
+  var badges = data.badges || [
+    'Weakest-link scoring',
+    '7 factors · 13 measures',
+    meta.scope ? scopeText().split('.')[0] : 'Connected-mode CDGC',
+    'Use case: ' + useCase
+  ];
+  document.getElementById('hero-badges').innerHTML = badges.map(function(b) {
+    return '<span>' + esc(b) + '</span>';
+  }).join('');
+
+  /* ---------- headline score ---------- */
+  var scoreEl = document.getElementById('score-value');
+  scoreEl.textContent = headline == null ? '—' : String(headline);
+  scoreEl.style.color = colorForPoints(headline);
+  document.getElementById('score-maturity').textContent = maturityName(headline);
+
+  var matName = maturityName(headline);
+  var floorFactors = scored.filter(function(x) {
+    return headline != null && x.headlineScore === headline;
+  });
+  var floorBits = floorFactors.map(function(x) {
+    var wm = x.weakest && x.weakest.measure;
+    var bit = x.factor.name + ' (' + x.headlineScore + '/100)';
+    if (wm) bit += ' — ' + wm.name + ' at ' + fmtPct(val(wm));
+    return bit;
+  });
+  var whyBadge;
+  if (headline == null) {
+    whyBadge = 'No factor was scored.';
+  } else if (floorBits.length) {
+    whyBadge = 'Lowest factor: ' + floorBits.join('; ') + '.';
+  } else {
+    whyBadge = 'Lowest of the seven factor scores.';
+  }
+
+  var weakestLink = drivingText;
+  if (weakestFactor && weakestFactor.score != null) {
+    var wm = weakestFactor.weakest && weakestFactor.weakest.measure;
+    weakestLink = weakestFactor.factor.name + ' (' + weakestFactor.headlineScore + '/100)';
+    if (wm) weakestLink += ' — ' + wm.name + ' at ' + fmtPct(val(wm));
+  }
+
+  function estateItems() {
+    var raw = data.estate != null ? data.estate : meta.estate;
+    if (Array.isArray(raw)) {
+      return raw.map(function(x) { return String(x).trim(); }).filter(Boolean);
+    }
+    if (raw == null || raw === '' || raw === '—') return [];
+    return String(raw).split(/\s*·\s*|\n+/).map(function(x) { return x.replace(/^[\s•\-]+/, '').trim(); }).filter(Boolean);
+  }
+  function estateHtml() {
+    var items = estateItems();
+    if (!items.length) return esc('—');
+    return '<ul>' + items.map(function(x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+  }
+
+  var factRows = [
+    { k: 'Use case', v: useCase },
+    { k: 'Score type', v: 'Weakest-link (min of 7 factors)' },
+    { k: 'Why ' + (headline == null ? '— / 100' : (headline + ' / 100')) + ' · ' + matName, v: whyBadge },
+    { k: 'Weakest link', v: weakestLink, weak: true },
+    { k: 'Why it caps this use case', v: data.whyItCaps || overall.note || '—' },
+    { k: 'Estate', html: estateHtml() },
+    { k: 'Scope', v: scopeText() }
+  ];
+  if (projHeadline) {
+    factRows.push({ k: 'Projected ceiling lift', v: projHeadline });
+  }
+  document.getElementById('facts-rows').innerHTML = factRows.map(function(r) {
+    return '<div class="row"><div class="k">' + esc(r.k) + '</div><div class="v' +
+      (r.weak ? ' weak' : '') + '">' + (r.html != null ? r.html : esc(r.v)) + '</div></div>';
+  }).join('');
+
+  /* ---------- KPIs ---------- */
+  var kpis = data.kpis || [];
+  if (!kpis.length) {
+    var cov = byId('catalog-coverage');
+    var fresh = byId('catalog-freshness-sla');
+    kpis = [
+      { label: 'Catalog sources in scope (N)', value: cov ? fmtInt(cov.numerator) : '—', foot: cov ? (fmtInt(cov.numerator) + ' / ' + fmtInt(cov.denominator) + ' after A') : '' },
+      { label: 'Sources within freshness SLA', value: fresh ? (fmtInt(fresh.numerator) + ' / ' + fmtInt(fresh.denominator)) : '—', foot: fresh ? fmtPct(val(fresh)) : '' },
+      { label: 'Measures counted', value: measures.filter(function(m) { return val(m) !== null; }).length + ' / ' + measures.length, foot: 'Unverified excluded from the headline number' },
+      { label: 'Overall status', value: overall.status || '—', foot: 'Set by the weakest measure, not the factor average' }
+    ];
+  }
+  kpis = kpis.slice(0, 4);
+  var evalM = byId('eval-coverage');
+  if (evalM) {
+    kpis.push({ label: 'Eval coverage', value: fmtPct(val(evalM)), foot: 'User-supplied · Provable/Trust with lineage' });
+  }
+  var kpiGrid = document.getElementById('kpi-grid');
+  if (kpis.length === 5) kpiGrid.style.gridTemplateColumns = 'repeat(5,1fr)';
+  kpiGrid.innerHTML = kpis.map(function(k) {
+    return '<div class="kpi"><div class="k">' + esc(k.label) + '</div><div class="v">' +
+      esc(k.value) + '</div>' + (k.foot ? '<div class="foot">' + esc(k.foot) + '</div>' : '') + '</div>';
+  }).join('');
+
+  /* ---------- method ---------- */
+  var method = data.method || {};
+  var inputs = data.inputs || [];
+  function methodItems(raw, fallback) {
+    var src = (raw == null || raw === '') ? fallback : raw;
+    var items;
+    if (Array.isArray(src)) {
+      items = src.map(function(x) { return String(x).trim(); }).filter(Boolean);
+    } else {
+      items = String(src).split(/\n+|\s*·\s+|(?<=\.)\s+(?=[A-Z“"])/)
+        .map(function(x) { return x.replace(/^[\s•\-]+/, '').replace(/\.$/, '').trim(); })
+        .filter(Boolean);
+    }
+    return items;
+  }
+  function confirmLabel(raw) {
+    var s = String(raw || '').trim();
+    var map = [
+      [/^(ai\s*)?use\s*case$/i, 'Use case'],
+      [/^additional catalog sources(\s*\(a\))?$/i, 'Additional catalog sources'],
+      [/^freshness( sla)? window(\s*\(d\))?$/i, 'Freshness window'],
+      [/^unstructured assets( not in cdgc| outside cdgc| outside the catalog)?(\s*\(u\))?$/i, 'Unstructured assets'],
+      [/^(undocumented processes|processes not yet documented)(\s*\(a_proc\))?$/i, 'Processes not yet documented'],
+      [/^eval(uation)?\s*coverage(\s*\(eval\))?$/i, 'Eval coverage'],
+      [/^pipeline uptime window(\s*\(w\))?$/i, 'Pipeline uptime window'],
+      [/^(pipeline uptime(\s*\(p\))?|attested pipeline uptime|pipeline completion)$/i, 'Pipeline completion']
+    ];
+    for (var i = 0; i < map.length; i++) {
+      if (map[i][0].test(s)) return map[i][1];
+    }
+    return s.replace(/\s*\((A|D|U|A_proc|EVAL|W|P)\)\s*$/i, '').trim() || s;
+  }
+  function confirmValue(label, value) {
+    var v = String(value == null ? '' : value).trim();
+    v = v.replace(/^[A-E]\s*·\s*/, '');
+    if (/^custom use case$/i.test(label)) {
+      v = v.replace(/\s+/g, ' ');
+      if (v.length > 200) v = v.slice(0, 200).replace(/\s+\S*$/, '') + '…';
+    }
+    if (/^(additional catalog sources|unstructured assets|processes not yet documented)/i.test(label) && /^(0|none)$/i.test(v)) {
+      return 'None';
+    }
+    return v || '—';
+  }
+  function fromInputs() {
+    var seen = {};
+    var out = [];
+    inputs.forEach(function(x) {
+      var label = confirmLabel(x.label);
+      if (!label || seen[label]) return;
+      seen[label] = true;
+      out.push(label + ' — ' + confirmValue(label, x.value));
+    });
+    return out;
+  }
+  var fromUserItems = fromInputs();
+  if (!fromUserItems.length) {
+    fromUserItems = methodItems(method.fromUser, [
+      'Use case',
+      'Additional catalog sources',
+      'Freshness SLA window',
+      'Unstructured assets outside CDGC',
+      'Undocumented processes',
+      'Eval coverage',
+      'Pipeline uptime window'
+    ]);
+  }
+  function fmtWeight(w) {
+    var n = Math.round(Number(w) * 100) / 100;
+    return (n % 1 === 0 ? String(n) : String(n)) + '%';
+  }
+  var WEIGHT_GROUPS = [
+    { factorId: 'discoverability', ids: ['catalog-coverage', 'unstructured-index', 'metadata-completeness'] },
+    { factorId: 'quality', ids: ['data-quality-score'] },
+    { factorId: 'grounded', ids: ['semantic-grounding', 'glossary-coverage'] },
+    { factorId: 'accessible', ids: ['pipeline-uptime'] },
+    { factorId: 'governed', ids: ['policy-coverage', ['classification-measure', 'classification'], 'process-coverage'] },
+    { factorId: 'provable-trust', ids: ['lineage-coverage', 'eval-coverage'] },
+    { factorId: 'observability', ids: ['catalog-freshness-sla'] }
+  ];
+  function measureByIds(idOrIds) {
+    var ids = Array.isArray(idOrIds) ? idOrIds : [idOrIds];
+    for (var i = 0; i < ids.length; i++) {
+      var m = byId(ids[i]);
+      if (m) return m;
+    }
+    return null;
+  }
+  function weightCards(ids) {
+    var html = '';
+    var any = false;
+    WEIGHT_GROUPS.forEach(function(g) {
+      if (ids.indexOf(g.factorId) === -1) return;
+      var lines = '';
+      g.ids.forEach(function(id) {
+        var m = measureByIds(id);
+        if (!m) return;
+        var w = weightOf(m);
+        if (w != null) any = true;
+        lines += '<div class="wline"><span>' + esc(m.name) + '</span><b>' +
+          esc(w == null ? '—' : fmtWeight(w)) + '</b></div>';
+      });
+      if (lines) html += '<div class="wfactor"><h5>' + esc(factorName(g.factorId)) + '</h5>' + lines + '</div>';
+    });
+    return { html: html, any: any };
+  }
+  function weightTableHtml() {
+    var split = weightCards(['discoverability', 'grounded', 'governed', 'provable-trust']);
+    var fixed = weightCards(['quality', 'accessible', 'observability']);
+    if (!split.any && !fixed.any) return '';
+    var html = '';
+    if (split.html) {
+      html += '<div class="wblock"><div class="wlabel">Split across measures</div><div class="wgrid four">' +
+        split.html + '</div></div>';
+    }
+    if (fixed.html) {
+      html += '<div class="wblock"><div class="wlabel">One measure each</div><div class="wgrid three">' +
+        fixed.html + '</div></div>';
+    }
+    return html;
+  }
+  function weightItemsFromMeasures() {
+    var lines = [];
+    WEIGHT_GROUPS.forEach(function(g) {
+      var parts = [];
+      g.ids.forEach(function(id) {
+        var m = measureByIds(id);
+        var w = weightOf(m);
+        if (m && w != null) parts.push(m.name + ' ' + fmtWeight(w));
+      });
+      if (parts.length) lines.push(factorName(g.factorId) + ': ' + parts.join(', '));
+    });
+    return lines;
+  }
+  var weightItems = methodItems(method.weightings, weightItemsFromMeasures());
+  if (!weightItems.length) {
+    weightItems = [
+      'Discoverability, Grounded, Governed, and Provable/Trust are the unweighted mean of their measures’ ladder points',
+      'Provable/Trust combines lineage coverage and user-supplied eval coverage',
+      'Quality (data-quality score), Accessible (pipeline uptime), and Observability (catalog freshness-SLA) each carry one measure',
+      'The headline is the minimum of the seven factor scores',
+      'Real-time / API / batch access, Golden-record match rate, and tracing/monitoring telemetry are not scored'
+    ];
+  }
+  if (method.boundary) {
+    methodItems(method.boundary, []).forEach(function(x) {
+      if (weightItems.indexOf(x) === -1) weightItems.push(x);
+    });
+  }
+  var methodBoxes = [
+    { h: 'Inputs read from CDGC', items: methodItems(method.fromCdgc, [
+      'Published catalog sources',
+      'Data sets',
+      'Data elements',
+      'Unstructured files',
+      'Glossary',
+      'RuleInstances',
+      'Process Step Type',
+      'Technical objects with glossaries associated',
+      'Related-to policy / classification / lineage searches from this session',
+      'Pipeline uptime from Job Management completed CDI jobs in window W'
+    ]) },
+    { h: 'Confirmations from the user', items: fromUserItems },
+    { h: 'Scoring rule', items: methodItems(method.scoring, [
+      'Every measure sits on the 5-level maturity ladder (0/25/50/75/100)',
+      'The overall headline is the weakest factor — the agent experiences the weakest one, not the average',
+      'Overall status is the weakest measure, including any 0%'
+    ]) },
+    (function() {
+      var table = weightTableHtml();
+      return table
+        ? { h: 'Weightings applied', html: table, wide: true }
+        : { h: 'Weightings applied', items: weightItems };
+    })()
+  ];
+  document.getElementById('method-boxes').innerHTML = methodBoxes.map(function(b) {
+    var body = b.html
+      ? b.html
+      : '<ul>' + b.items.map(function(x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+    return '<div class="box' + (b.wide ? ' wide' : '') + '"><h4>' + esc(b.h) + '</h4>' + body + '</div>';
+  }).join('');
+
+  /* ---------- factor heatmap ---------- */
+  document.getElementById('factor-bars').innerHTML = factorScores.map(function(x) {
+    var weakest = (weakestFactor && x.factor.id === weakestFactor.factor.id && !x.skipped);
+    if (x.skipped) {
+      return '<div class="bar-row skipped"><div class="name">' + esc(x.factor.name) +
+        '<span class="why">' + esc(x.factor.why) + '</span></div>' +
+        '<div class="bar-track"></div>' +
+        '<div class="bar-val"><span class="pill muted">not in evidence</span></div></div>';
+    }
+    var width = x.score == null ? 0 : x.score;
+    var label = x.score == null ? 'Unverified' : (x.score + ' <span class="tgt">/ target ' + x.target + '</span>' +
+      (x.attestedExcluded ? ' <span class="pill muted">customer-attested, excluded from headline</span>' : '') +
+      (weakest ? ' <span class="pill bad">weakest</span>' : ''));
+    return '<div class="bar-row"><div class="name">' + esc(x.factor.name) +
+      '<span class="why">' + esc(x.factor.why) + '</span></div>' +
+      '<div class="bar-track"><div class="bar-fill" style="width:' + width + '%"></div>' +
+      '<div class="bar-target" style="left:' + x.target + '%"></div></div>' +
+      '<div class="bar-val">' + label + '</div></div>';
+  }).join('');
+
+  document.getElementById('weakest-callout').innerHTML = '<b>Weakest link:</b> ' +
+    esc(drivingText) + '. ' + esc(data.whyItCaps || overall.note || '');
+
+  /* ---------- measure heatmap ---------- */
+  document.getElementById('ladder-key').innerHTML = LADDER.map(function(row) {
+    return '<span class="item"><b>L' + row.level + ' ' + esc(row.name) + '</b> · ' +
+      esc(row.band) + ' · ' + row.points + ' pts</span>';
+  }).join('');
+  var ordered = [];
+  MEASURE_ORDER.forEach(function(id) {
+    var m = byId(id);
+    if (m) ordered.push(m);
+  });
+  measures.forEach(function(m) {
+    if (m && m.id === 'golden-record-match-rate') return;
+    if (ordered.indexOf(m) === -1) ordered.push(m);
+  });
+  document.getElementById('measure-heatmap').innerHTML = ordered.map(function(m) {
+    var v = val(m);
+    var lv = levelOf(v);
+    var fid = factorOf(m);
+    var fdef = FACTORS.filter(function(f) { return f.id === fid; })[0];
+    var target = fdef ? (typeof targets[fid] === 'number' ? targets[fid] : fdef.target) : 85;
+    var tLv = targetLevelOf(target);
+    var steps = '';
+    for (var i = 1; i <= 5; i++) {
+      var cls = 'step';
+      if (lv && i <= lv) cls += ' filled';
+      if (i === tLv) cls += ' target-mark';
+      steps += '<div class="' + cls + '"></div>';
+    }
+    var levelLabel = lv ? ('L' + lv + ' ') : '';
+    var explain = m.explain || m.scope || '';
+    return '<div class="measure-row"><div class="m">' + esc(m.name) +
+      '<span class="factor">' + esc(fdef ? fdef.name : '') + '</span></div>' +
+      '<div class="ladder">' + steps + '</div>' +
+      '<div class="explain">' + esc(explain) + '</div>' +
+      '<div class="val">' + levelLabel + pillForGap(lv, tLv, v === null) + '</div></div>';
+  }).join('');
+
+  /* ---------- explainability ---------- */
+  document.getElementById('explain-body').innerHTML = ordered.map(function(m) {
+    var v = val(m);
+    var formula = m.formula;
+    if (!formula && (m.numerator != null || m.denominator != null)) {
+      formula = fmtInt(m.numerator) + ' / ' + fmtInt(m.denominator) + (m.unit ? ' ' + m.unit : '');
+    }
+    var story = m.explain || m.scope || '';
+    var cell = (story ? esc(story) + '<br>' : '') +
+      '<strong style="color:var(--brand-1)">Formula:</strong> ' + esc(formula || 'See explanation above');
+    return '<tr><td>' + esc(m.name) + '</td><td>' + esc(fmtPct(v)) + '</td><td>' + cell + '</td></tr>';
+  }).join('');
+
+  /* ---------- scenarios ---------- */
+  var scenarios = data.scenarios || [];
+  if (scenarios.length) {
+    document.getElementById('scenario-section').hidden = false;
+    var st = document.getElementById('scenario-title');
+    st.textContent = 'Where the ' + (useCase || 'agent') + ' would hallucinate today';
+    var prefix = askPrefix(useCase);
+    document.getElementById('scenarios').innerHTML = scenarios.map(function(s) {
+      var tone = (s.maturity || '').toLowerCase();
+      var klass = 'value';
+      if (tone.indexOf('unverified') > -1 || tone.indexOf('absent') > -1 || tone.indexOf('ad hoc') > -1) klass += '';
+      else if (tone.indexOf('managed') > -1 || tone.indexOf('optimized') > -1) klass += ' ok';
+      else if (tone.indexOf('defined') > -1) klass += ' warn';
+      return '<div class="hall"><div class="m-head"><h4>' + esc(s.measure) + '</h4>' +
+        '<div class="metric">' + esc(s.factor || '') + (s.valueLabel ? ' · ' + esc(s.valueLabel) : '') + '</div>' +
+        '<div class="' + klass + '">' + esc(s.maturity || 'At risk') + '</div></div>' +
+        '<div class="scenario">' +
+          (s.prompt ? '<p class="prompt"><span class="ask">' + esc(prefix) + '</span>“' + esc(s.prompt) + '”</p>' : '') +
+          (s.agent ? '<div class="agent"><b>Agent (today):</b> ' + esc(s.agent) + '</div>' : '') +
+          (s.reality ? '<div class="reality"><b>Reality:</b> ' + esc(s.reality) + '</div>' : '') +
+          (s.why ? '<p class="why">Why the metric matters: ' + esc(s.why) + '</p>' : '') +
+        '</div></div>';
+    }).join('');
+  }
+
+  /* ---------- actions ---------- */
+  var actions = data.actions || [];
+  if (actions.length) {
+    document.getElementById('actions-section').hidden = false;
+    document.getElementById('actions').innerHTML = actions.slice(0, 5).map(function(a, i) {
+      var lift = a.lift
+        ? '<div class="lift"><div class="k">Factor lift</div><div class="v">' + esc(a.lift) + '</div>' +
+          (a.ceilingNote ? '<div class="k" style="margin-top:6px">Ceiling</div><div style="font-size:12px;color:#374151">' +
+          esc(a.ceilingNote) + '</div>' : '') + '</div>'
+        : '<div></div>';
+      return '<div class="rec"><div class="rank">' + (i + 1) + '</div><div>' +
+        '<h4>' + esc(a.title) + (a.factor ? ' — ' + esc(a.factor) : '') + '</h4>' +
+        (a.move ? '<div class="move">' + esc(a.move) + '</div>' : '') +
+        (a.action ? '<p><b>Action:</b> ' + esc(a.action) + '</p>' : (a.detail ? '<p>' + esc(a.detail) + '</p>' : '')) +
+        (a.why ? '<p><b>Why it caps this use case:</b> ' + esc(a.why) + '</p>' : '') +
+        (a.capability ? '<p class="cap"><b>Informatica capability:</b> ' + esc(a.capability) + '</p>' : '') +
+        (a.measure && !a.factor ? '<p class="cap">Moves ' + esc(a.measure) + '</p>' : '') +
+        '</div>' + lift + '</div>';
+    }).join('');
+    if (data.projection && data.projection.note) {
+      var an = document.getElementById('actions-note');
+      an.hidden = false;
+      an.innerHTML = '<b>Ceiling projection:</b> ' + esc(data.projection.note);
+    }
+  }
+
+  /* ---------- projection ---------- */
+  document.getElementById('projection-title').textContent = projSrc.title || 'Projected score movement after applying the top moves';
+  if (projSrc.afterHeader) document.getElementById('projection-after').textContent = projSrc.afterHeader;
+  document.getElementById('projection-body').innerHTML = projRows.length ? projRows.map(function(r) {
+    var delta = r.delta == null || r.delta === '—' ? '—' : '<span class="pill ok">' + esc(r.delta) + '</span>';
+    return '<tr><td>' + esc(r.metric) + '</td><td>' + esc(r.current) + '</td><td>' +
+      esc(r.after) + '</td><td>' + delta + '</td></tr>';
+  }).join('') : '<tr><td colspan="4">No projection could be deduced for this run.</td></tr>';
+  document.getElementById('projection-note').innerHTML =
+    '<b>How to read this:</b> “After” values assume each move reaches its stated target; they are planning targets, not measured results. Scores use the same ladder and weights as the scorecard.' +
+    (projNotes.length ? '<br><b>Not deducible:</b> ' + projNotes.map(esc).join(' ') : '');
+
+  /* ---------- follow-on ---------- */
+  var followOn = data.followOn || [];
+  if (followOn.length) {
+    document.getElementById('followon-section').hidden = false;
+    document.getElementById('followon-list').innerHTML = followOn.map(function(x) {
+      return '<li>' + esc(x) + '</li>';
+    }).join('');
+  }
+
+  /* ---------- metadata ---------- */
+  var metaRows = [];
+  if (meta.tenant) metaRows.push(['Tenant', meta.tenant]);
+  metaRows.push(
+    ['Use case', useCase],
+    ['Run by', meta.runBy || '—'],
+    ['Estate', estateHtml()],
+    ['Scope', scopeText()],
+    ['Confidence', meta.confidence || 'High — every measure derived from a catalog artefact or attested user input'],
+    ['Driving measure', drivingText],
+    ['Generated', meta.generatedAt ? fmtDate(meta.generatedAt) : '—'],
+    ['Log Path', meta.logPath || '—']
+  );
+  document.getElementById('meta-body').innerHTML = metaRows.map(function(r) {
+    var cell = r[0] === 'Estate' ? r[1] : esc(r[1]);
+    if (r[0] === 'Log Path' && meta.logPath) {
+      cell = '<a href="' + esc(logFileHref(meta.logPath)) + '" target="_blank" rel="noopener" style="word-break:break-all;color:var(--brand-3)">' + cell + '</a>';
+    }
+    return '<tr><th>' + esc(r[0]) + '</th><td>' + cell + '</td></tr>';
+  }).join('');
+
+  document.getElementById('report-footer').innerHTML =
+    'Informatica CDGC · AI-Ready Data Intelligence · Weakest-link scoring across 7 factors and 13 measures.<br>Produced by the ai-ready-data-intelligence plugin.';
+})();
+</script>
+</body>
+</html>
